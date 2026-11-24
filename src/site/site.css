@@ -497,7 +497,7 @@ img.emoji {
 }
 
 /* ---------- hero: the curtain (Hero.tsx) ----------
-   As in the owner's reference video (10.11): a dark «leather» curtain with the phone pictures on top and
+   As in the owner's reference video (10.11): a dark «leather» curtain with the medal on top (below) and
    the headline at the bottom. Scrolling lifts the headline together with the curtain to the middle of the
    screen, where it stops; the curtain goes on up and its edge repaints the letters on the way; when the
    curtain is gone the headline holds a moment, then the page goes on. Hero.tsx sets --m (curtain offset)
@@ -570,17 +570,6 @@ img.emoji {
 .hero.is-lifted .hero-media {
   visibility: hidden;
 }
-/* the lower part of the phone fades into the leather behind the headline */
-.hero-media .hero-room::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 56px;
-  background: linear-gradient(rgba(24, 58, 44, 0), var(--leather) 80%);
-  pointer-events: none;
-}
 /* the hem: a brass line at the curtain's edge and its soft shadow on the paper */
 .hero-hem {
   position: absolute;
@@ -647,70 +636,244 @@ img.emoji {
   color: var(--brass-light);
 }
 
-/* the phone: fills the room above the headline (its lowest part fades into the leather) */
-.hero-phone {
+/* ---------- hero: the medal (HeroMedal.tsx) ----------
+   The owner's pick (24.11) instead of a phone with screenshots: a banknote rosette that draws itself and, in
+   its middle, the robot — the «n» of the logo — that wakes up, blinks, watches the finger and winks when
+   tapped. It fills the room above the headline and takes its size from that room (container units), so it
+   fits a 320×568 phone and a phone held sideways. Motion = transform / opacity / stroke-dashoffset only;
+   `is-resting` (off screen) freezes it; nothing moves with reduced motion. No pause button and 10 % smaller
+   than the first version — the owner's edits of 24.11. */
+.hero-medal-room {
+  --medal: min(65vw, 34vh, 270px);
   position: absolute;
-  top: 16px;
-  left: 50%;
-  height: min(calc(100% - 34px), 139vw, 640px);
-  padding: 6px;
-  border-radius: 34px;
-  background: #0b140f;
-  box-shadow:
-    0 0 0 1px rgba(216, 184, 120, 0.4),
-    0 0 0 5px rgba(216, 184, 120, 0.06),
-    0 40px 70px -30px rgba(0, 0, 0, 0.75),
-    0 0 120px rgba(216, 184, 120, 0.1);
-  transform: translateX(-50%);
+  z-index: 1; /* above the headline's wrapper: beside the headline that full-width box would take the taps */
+  inset: 6px 0 0;
+  display: grid;
+  place-items: center;
 }
-.hero-screen {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  aspect-ratio: 720 / 1567; /* the frames' own shape (src/assets/hero) */
-  border-radius: 28px;
-  background: #17212b;
+/* custom properties don't fall back on their own: container units only where they work */
+@supports (width: 1cqw) {
+  .hero-medal-room {
+    --medal: min(75.6cqw, 86.4cqh, 423px);
+    container-type: size;
+  }
 }
-.hero-screen::after {
+/* a warm light behind the medal */
+.hero-medal-room::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 38%);
+  inset: -12% -24%;
+  background: radial-gradient(closest-side, rgba(216, 184, 120, 0.3), rgba(216, 184, 120, 0) 72%);
   pointer-events: none;
 }
-.hero-shot {
+.hero-medal {
+  position: relative;
+  width: var(--medal);
+  aspect-ratio: 1;
+}
+/* the rosette: every line draws itself, then the whole turns very slowly (the <svg> itself turns — cheap) */
+.hero-rose {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  overflow: visible;
+  animation: hero-spin 120s linear infinite;
+}
+.hero-rose-line {
+  fill: none;
+  stroke: var(--brass-light);
+  stroke-width: 0.9;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.6;
+  animation: hero-draw 1.5s ease-out forwards;
+}
+.hero-rose-line--fine {
+  stroke-width: 0.6;
+  opacity: 0.45;
+}
+.hero-rose-ticks {
+  fill: none;
+  stroke: var(--brass-light);
+  stroke-width: 5;
+  stroke-dasharray: 1 6.6;
   opacity: 0;
-  pointer-events: none;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+  animation: hero-fade 1.2s 1.1s ease forwards;
 }
-.hero-shot:first-child {
+/* the robot: a third of the medal (inside the inner ring even when it hops). It comes in once the rosette
+   is drawn and wakes up as in the logo clip: a stretch, both eyes open, the right one winks and opens again */
+.hero-bot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 33%;
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  cursor: pointer;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.hero-bot.is-awake {
   opacity: 1;
+  transform: translate(-50%, -50%);
 }
-/* pause / play the pictures (moving content needs a stop button): right of the phone's top corner */
-.hero-pause {
-  position: absolute;
-  top: 6px;
-  left: calc(100% + 10px);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(216, 184, 120, 0.55);
-  border-radius: 50%;
-  background: rgba(11, 20, 15, 0.55);
-  color: #f3ead6;
+/* logo units: the robot stands on y = 0, its middle is x = 832 */
+.hero-bot-g,
+.hero-bot-in {
+  transform-origin: 832px 0;
 }
-.hero-pause::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
+.hero-bot-body,
+.hero-bot-ant,
+.hero-bot-lid {
+  fill: var(--leather-ink);
+}
+.hero-bot-hole {
+  fill: var(--leather);
+}
+.hero-bot-ant--l {
+  transform-origin: 715.7px -425px;
+}
+.hero-bot-ant--r {
+  transform-origin: 948.3px -425px;
+}
+/* the eyes look where HeroMedal.tsx points them (--ex / --ey, logo units) — quickly */
+.hero-bot-eye {
+  transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px));
+  transition: transform 0.14s ease-out;
+}
+/* the upper lid: up while a finger or the mouse moves (wide-open eyes), down over the eye for a blink (both)
+   or a wink (the right one) — the rules below it win over «up» */
+.hero-bot-lid {
+  transition: transform 0.11s ease-in;
+}
+.hero-bot.is-alert .hero-bot-lid {
+  transform: translateY(-16px);
+}
+.hero-bot.is-blink .hero-bot-lid,
+.hero-bot.is-wink .hero-bot-lid--r {
+  transform: translateY(84px);
+}
+.hero-bot.is-awake .hero-bot-g {
+  animation: hero-bot-stretch 0.95s 0.05s cubic-bezier(0.34, 1.3, 0.5, 1) backwards;
+}
+.hero-bot.is-awake .hero-bot-in {
+  animation: hero-bot-breathe 3.6s 1.5s ease-in-out infinite;
+}
+.hero-bot.is-awake .hero-bot-lid {
+  animation: hero-bot-open 0.45s 0.32s ease-out backwards;
+}
+.hero-bot.is-awake .hero-bot-lid--r {
+  animation:
+    hero-bot-open 0.45s 0.32s ease-out backwards,
+    hero-bot-wink 0.55s 1.4s ease-in-out;
+}
+.hero-bot.is-awake .hero-bot-ant--l {
+  animation: hero-bot-sway-l 3.2s 1.2s ease-in-out infinite alternate;
+}
+.hero-bot.is-awake .hero-bot-ant--r {
+  animation: hero-bot-sway-r 3.2s 1.2s ease-in-out infinite alternate;
+}
+.hero-bot.is-hop .hero-bot-in {
+  animation: hero-bot-hop 0.5s ease-out;
+}
+/* off screen: everything stops where it is */
+.hero-medal.is-resting .hero-rose,
+.hero-medal.is-resting .hero-rose *,
+.hero-medal.is-resting .hero-bot * {
+  animation-play-state: paused;
+}
+@keyframes hero-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hero-fade {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hero-bot-stretch {
+  0% {
+    transform: scale(1, 0.94);
+  }
+  42% {
+    transform: scale(0.95, 1.13);
+  }
+  76% {
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+@keyframes hero-bot-breathe {
+  50% {
+    transform: scale(1, 1.022);
+  }
+}
+@keyframes hero-bot-open {
+  from {
+    transform: translateY(73px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes hero-bot-wink {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  38%,
+  58% {
+    transform: translateY(84px);
+  }
+}
+@keyframes hero-bot-sway-l {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes hero-bot-sway-r {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes hero-bot-hop {
+  40% {
+    transform: translateY(-46px) scale(0.98, 1.04);
+  }
+}
+/* a phone held sideways (wide and short): the headline is small there and keeps to the left, so the medal
+   takes the right side and the whole height of the stage, as on a wide screen */
+@media (min-aspect-ratio: 16 / 10) and (max-height: 520px) {
+  .hero-media .hero-room {
+    position: static;
+  }
+  .hero-medal-room {
+    inset: 0 20px 0 54%;
+  }
+  @supports (width: 1cqw) {
+    .hero-medal-room {
+      --medal: min(75.6cqw, 79cqh, 423px);
+    }
+  }
 }
 
 /* after the curtain: the owner's text, the buttons, the facts (+ the club cards on wide screens) */
@@ -804,18 +967,12 @@ img.emoji {
   .hero-hang {
     margin-left: -0.38em;
   }
+  /* the medal takes the right column, the whole height of the stage */
   .hero-media .hero-room {
     position: static;
   }
-  .hero-media .hero-room::after {
-    display: none;
-  }
-  .hero-phone {
-    top: 50%;
-    right: max(20px, calc((100% - 1120px) / 2));
-    left: auto;
-    height: min(calc(var(--stage-h) - 64px), 700px);
-    transform: translateY(-50%);
+  .hero-medal-room {
+    inset: 0 max(20px, calc((100% - 1120px) / 2)) 0 58%;
   }
   .hero-after {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
@@ -1836,6 +1993,20 @@ img.emoji {
   .faq-plus,
   .text-link svg {
     transition: none;
+  }
+  /* the hero medal: drawn at once, the robot awake and still */
+  .hero-rose,
+  .hero-rose *,
+  .hero-bot,
+  .hero-bot * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-rose-line {
+    stroke-dashoffset: 0;
+  }
+  .hero-rose-ticks {
+    opacity: 0.55;
   }
 }
 

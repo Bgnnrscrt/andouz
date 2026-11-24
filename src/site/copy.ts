@@ -65,8 +65,6 @@ export interface SiteCopy {
    *  Google / Meta / Telegram are set in bold. */
   hero: {
     kicker: string; title: [string, string, string, string]; lead: string; cta: string; ctaDemo: string; trust: string[];
-    /** the button next to the phone that stops / starts the pictures */
-    pause: string; play: string;
   };
   highlights: { kicker: string; title: string; items: { icon: IconName; title: string; text: string; app: AppId; demo?: DemoId }[]; open: string; try: string };
   demos: { kicker: string; title: string; lead: string; start: string; items: { id: DemoId; title: string; text: string; time: string }[] };
@@ -107,8 +105,6 @@ const RU: SiteCopy = {
     cta: 'Получить доступ',
     ctaDemo: 'Попробовать в браузере',
     trust: ['Без Root', 'Android 8+', 'Оплата Telegram Stars'],
-    pause: 'Остановить смену кадров',
-    play: 'Запустить смену кадров',
   },
   highlights: {
     kicker: 'Возможности',
@@ -223,8 +219,6 @@ const UZ: SiteCopy = {
     cta: 'Kirish huquqini olish',
     ctaDemo: 'Brauzerda sinab ko‘rish',
     trust: ['Root kerak emas', 'Android 8+', 'Telegram Stars bilan to‘lov'],
-    pause: 'Kadrlar almashinuvini to‘xtatish',
-    play: 'Kadrlar almashinuvini yoqish',
   },
   highlights: {
     kicker: 'Imkoniyatlar',
@@ -339,8 +333,6 @@ const EN: SiteCopy = {
     cta: 'Get access',
     ctaDemo: 'Try it in your browser',
     trust: ['No root', 'Android 8+', 'Pay with Telegram Stars'],
-    pause: 'Pause the slideshow',
-    play: 'Play the slideshow',
   },
   highlights: {
     kicker: 'Features',

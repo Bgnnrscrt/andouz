@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { Language } from '../types';
 import { Link, useSite } from './context';
-import { heroFrames } from './heroFrames';
+import { HeroMedal } from './HeroMedal';
 import { MemberCard } from './parts';
 import { sectionHref } from './router';
 
 /*
  * The home hero — a «curtain», as in the owner's reference video (10.11).
  *
- * First screen: a dark «leather» curtain with the phone pictures on top and the headline at the bottom.
+ * First screen: a dark «leather» curtain with the medal on top (HeroMedal.tsx: a rosette and the logo's
+ * robot — the owner's pick, 24.11; a phone with screenshots stood there before) and the headline at the bottom.
  * Scrolling: the headline goes up together with the curtain until it is in the middle of the screen and
  * stops there; the curtain goes on up, and its bottom edge repaints the letters on its way (light on the
  * curtain, dark on the paper); when the curtain is gone the headline holds a moment and then the page
@@ -25,101 +25,6 @@ import { sectionHref } from './router';
 const FIT: Record<Language, number> = { ru: 0.158, uz: 0.133, en: 0.151 };
 const BRANDS = /(Google|Meta|Telegram)/;
 const OPENING_QUOTE = /^[«“"„']/;
-const FRAME_MS = 1100;
-
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-
-/** The phone on the curtain: stacked screens shown one after another (hard cuts, like a flipbook), with a
- *  pause button next to it (moving content must be stoppable). */
-function HeroPhone() {
-  const { lang, t } = useSite();
-  const box = useRef<HTMLDivElement>(null);
-  const anims = useRef<Animation[]>([]);
-  const userPaused = useRef(false);
-  const [running, setRunning] = useState<boolean | null>(null); // null = not flipping (a still picture)
-  const all = heroFrames(lang);
-  const frames = all.length > 1 && saveData() ? all.slice(0, 1) : all;
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return undefined;
-    const imgs = [...el.querySelectorAll<HTMLImageElement>('.hero-shot')];
-    const n = imgs.length;
-    if (n < 2 || reducedMotion() || typeof imgs[0].animate !== 'function') return undefined;
-    let alive = true;
-    let visible = true;
-    const sync = () => {
-      const play = visible && !userPaused.current;
-      for (const a of anims.current) {
-        if (play) a.play();
-        else a.pause();
-      }
-    };
-    // Flip only while the phone is on screen (the curtain gone or scrolled past = paused).
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    // Start once every picture is decoded, so a frame never flashes empty.
-    Promise.all(imgs.map((img) => img.decode().catch(() => undefined))).then(() => {
-      if (!alive) return;
-      anims.current = imgs.map((img, i) =>
-        img.animate(
-          [
-            { opacity: 1, easing: 'step-end' },
-            { opacity: 0, offset: 1 / n, easing: 'step-end' },
-            { opacity: 0 },
-          ],
-          { duration: n * FRAME_MS, delay: (i - n) * FRAME_MS, iterations: Infinity },
-        ),
-      );
-      sync();
-      setRunning(!userPaused.current);
-      io.observe(el);
-    });
-    return () => {
-      alive = false;
-      io.disconnect();
-      for (const a of anims.current) a.cancel();
-      anims.current = [];
-    };
-  }, []);
-
-  const toggle = () => {
-    userPaused.current = !userPaused.current;
-    for (const a of anims.current) {
-      if (userPaused.current) a.pause();
-      else a.play();
-    }
-    setRunning(!userPaused.current);
-  };
-
-  return (
-    <div className="hero-phone" ref={box}>
-      <div className="hero-screen">
-        {frames.map((f, i) => (
-          <img
-            key={f.id}
-            className="hero-shot"
-            src={f.src}
-            srcSet={f.srcSet}
-            sizes="(min-width: 960px) 320px, 56vw"
-            alt=""
-            decoding="async"
-            fetchPriority={i === 0 ? 'high' : 'low'}
-            draggable={false}
-          />
-        ))}
-      </div>
-      {running !== null && (
-        <button type="button" className="hero-pause" onClick={toggle} aria-label={running ? t.hero.pause : t.hero.play}>
-          {running ? <Pause size={15} strokeWidth={2} aria-hidden="true" /> : <Play size={15} strokeWidth={2} aria-hidden="true" />}
-        </button>
-      )}
-    </div>
-  );
-}
 
 /** The three club cards as a fanned stack — after the curtain, on wide screens only. */
 function HeroArt() {
@@ -257,7 +162,7 @@ export function Hero() {
           </div>
           <div className="hero-layer hero-media">
             <div className="hero-room">
-              <HeroPhone key={lang} />
+              <HeroMedal />
             </div>
             <HeroHead copy />
           </div>
