@@ -641,10 +641,10 @@ img.emoji {
    its middle, the robot — the «n» of the logo — that wakes up, blinks, watches the finger and winks when
    tapped. It fills the room above the headline and takes its size from that room (container units), so it
    fits a 320×568 phone and a phone held sideways. Motion = transform / opacity / stroke-dashoffset only;
-   `is-resting` (off screen) freezes it; nothing moves with reduced motion. No pause button and 10 % smaller
-   than the first version — the owner's edits of 24.11. */
+   `is-resting` (off screen) freezes it; nothing moves with reduced motion. No pause button, and the robot is
+   10 % smaller than in the first version — the owner's edits of 24–25.11. */
 .hero-medal-room {
-  --medal: min(65vw, 34vh, 270px);
+  --medal: min(72vw, 38vh, 300px);
   position: absolute;
   z-index: 1; /* above the headline's wrapper: beside the headline that full-width box would take the taps */
   inset: 6px 0 0;
@@ -654,7 +654,7 @@ img.emoji {
 /* custom properties don't fall back on their own: container units only where they work */
 @supports (width: 1cqw) {
   .hero-medal-room {
-    --medal: min(75.6cqw, 86.4cqh, 423px);
+    --medal: min(84cqw, 96cqh, 470px);
     container-type: size;
   }
 }
@@ -701,13 +701,14 @@ img.emoji {
   opacity: 0;
   animation: hero-fade 1.2s 1.1s ease forwards;
 }
-/* the robot: a third of the medal (inside the inner ring even when it hops). It comes in once the rosette
-   is drawn and wakes up as in the logo clip: a stretch, both eyes open, the right one winks and opens again */
+/* the robot: 29.7 % of the medal — a third, less the 10 % the owner took off («уменьши на 10 %… я имел в
+   виду только робота», 25.11); inside the inner ring even when it hops. It comes in once the rosette is
+   drawn and wakes up as in the logo clip: a stretch, both eyes open, the right one winks and opens again */
 .hero-bot {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 33%;
+  width: 29.7%;
   height: auto;
   overflow: visible;
   opacity: 0;
@@ -871,7 +872,7 @@ img.emoji {
   }
   @supports (width: 1cqw) {
     .hero-medal-room {
-      --medal: min(75.6cqw, 79cqh, 423px);
+      --medal: min(84cqw, 88cqh, 470px);
     }
   }
 }
