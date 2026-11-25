@@ -383,7 +383,8 @@ img.emoji {
     display: flex;
     gap: 26px;
   }
-  .topnav a {
+  .topnav > a,
+  .topnav-btn {
     padding: 10px 0;
     border-bottom: 1px solid transparent;
     font: 500 14px/1 var(--font-body);
@@ -391,7 +392,11 @@ img.emoji {
     color: var(--ink-2);
     text-decoration: none;
   }
-  .topnav a:hover {
+  /* the button is underlined like a hovered link while its list is open and on the pages of an app */
+  .topnav > a:hover,
+  .topnav-btn:hover,
+  .topnav-btn[aria-expanded='true'],
+  .topnav-drop.is-current .topnav-btn {
     color: var(--heading);
     border-bottom-color: var(--brass);
   }
@@ -401,6 +406,101 @@ img.emoji {
   .topbar-menu {
     display: none;
   }
+}
+
+/* «Проекты ▾» (ProjectsMenu, Chrome.tsx): one button of the top bar that opens the list of the apps — instead of
+   the row of app names (owner 25.11). The same rows (ProjectRow) fill the phone menu's «Проекты» (below). */
+.topnav-drop {
+  position: relative;
+  display: flex;
+}
+.topnav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* the «v» of a button that opens a list (projects, language, the phone menu's «Проекты»): turns over while open */
+.drop-chev {
+  flex: none;
+  transition: transform 0.2s var(--ease);
+}
+[aria-expanded='true'] > .drop-chev {
+  transform: rotate(180deg);
+}
+.proj-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -16px;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 280px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  animation: drop-in 0.18s var(--ease);
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.proj-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 14px 8px 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.proj-item:hover,
+.proj-item[aria-current] {
+  background: var(--green-soft);
+}
+.proj-text {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.proj-name {
+  font: 600 21px/1.05 var(--font-display);
+  color: var(--heading);
+}
+.proj-platform {
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+/* on the light list an emblem is a solid seal in the app's colour (as in the access window) */
+.proj-list .emblem {
+  border: 0;
+  background: var(--navy);
+  color: #f3ead6;
+}
+.proj-list .emblem--andusta {
+  background: var(--burgundy);
+}
+.proj-list .emblem--andeo {
+  background: var(--cognac);
+}
+/* «Скоро» next to an app that is not on sale yet: lists of projects, the access window */
+.soon-tag {
+  flex: none;
+  padding: 5px 8px;
+  border: 1px dashed var(--brass);
+  border-radius: var(--r-sm);
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--brass-ink);
 }
 
 /* language */
@@ -419,12 +519,6 @@ img.emoji {
   font: 600 13px/1 var(--font-body);
   letter-spacing: 0.08em;
   color: var(--heading);
-}
-.lang-chev {
-  transition: transform 0.2s var(--ease);
-}
-.lang-btn[aria-expanded='true'] .lang-chev {
-  transform: rotate(180deg);
 }
 .lang-list {
   position: absolute;
@@ -1689,6 +1783,12 @@ img.emoji {
   display: grid;
   gap: 32px;
 }
+/* «Проекты» and «Разделы»: side by side on a phone, two columns of the footer's own grid on a wide screen */
+.footer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
 .footer-brand p {
   max-width: 26em;
   margin-top: 12px;
@@ -1742,7 +1842,10 @@ img.emoji {
 }
 @media (min-width: 900px) {
   .footer-in {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  }
+  .footer-links {
+    display: contents;
   }
 }
 
@@ -1907,6 +2010,72 @@ img.emoji {
   letter-spacing: 0.14em;
   color: var(--brass-light);
 }
+/* «Проекты»: a row like the others that opens the list of apps right under it (MenuNav) */
+.menu-drop {
+  width: 100%;
+  text-align: left;
+}
+.menu-drop .drop-chev {
+  align-self: center;
+  margin-left: auto;
+  color: var(--brass-light);
+}
+.menu-drop[aria-expanded='true'] {
+  border-bottom-color: transparent;
+}
+.menu-projects {
+  display: grid;
+  padding: 0 0 10px 36px; /* under the label: past the number column (22 + 14) */
+  border-bottom: 1px solid rgba(216, 184, 120, 0.18);
+  animation: drop-in 0.2s var(--ease);
+}
+/* a row of that list: the emblem, then the name with «Скоро» right after it and the purpose under them — the
+   mark sits by the name (not at the right edge), so the Uzbek «video va musiqa» keeps to one line on a 360 px phone */
+.menu-project {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 3px 12px;
+  min-height: 56px;
+  color: var(--leather-ink);
+  text-decoration: none;
+}
+.menu-project .emblem {
+  grid-area: 1 / 1 / 3 / 2;
+}
+.menu-project .proj-text {
+  display: contents;
+}
+.menu-project .proj-name {
+  grid-area: 1 / 2;
+}
+.menu-project .soon-tag {
+  grid-area: 1 / 3;
+}
+.menu-project .proj-platform {
+  grid-area: 2 / 2 / 3 / -1;
+}
+.menu-project .proj-name {
+  font-size: 23px;
+  color: #f6efdf;
+}
+.menu-project .proj-platform {
+  color: var(--leather-ink-2);
+}
+.menu-project[aria-current] .proj-name {
+  color: var(--brass-light);
+}
+.sheet--menu .soon-tag {
+  border-color: rgba(216, 184, 120, 0.6);
+  color: var(--brass-light);
+}
+/* the narrowest phones: the list starts under the numbers, so the name and «Скоро» still share a line */
+@media (max-width: 340px) {
+  .menu-projects {
+    padding-left: 0;
+  }
+}
 .menu-langs {
   display: flex;
   gap: 8px;
@@ -1990,10 +2159,14 @@ img.emoji {
   .sheet-panel,
   .sticky-cta,
   .btn,
-  .lang-chev,
+  .drop-chev,
   .faq-plus,
   .text-link svg {
     transition: none;
+  }
+  .proj-list,
+  .menu-projects {
+    animation: none;
   }
   /* the hero medal: drawn at once, the robot awake and still */
   .hero-rose,

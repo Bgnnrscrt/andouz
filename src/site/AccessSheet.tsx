@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, ExternalLink, Star, Ticket } from 'lucide-react';
 import type { AppId, Language } from '../types';
-import { APPS, APP_IDS, BOT_URL, COPY } from './copy';
+import { APPS, BOT_URL, COPY, SITE_APP_IDS, isOnSale } from './copy';
 import { AppEmblem } from './icons';
 import { Sheet } from './Sheet';
 import './access.css';
@@ -13,10 +13,13 @@ import './access.css';
  * t.me/andouzbot?start=buy_<app>. The bot takes the Stars and sends the activation code AND the APK file (its
  * APK shelf). A coupon or a promo code is entered in the bot too (?start=redeem). On a computer a QR of the same link opens the
  * bot on the phone, where the app gets installed. No downloads, codes or API calls on the site.
+ * The list shows every app of the site, as the home page does (owner 25.11: «на главной три, а тут два»): an app
+ * that is not on sale yet (Andeo) is a row that cannot be chosen — «Скоро» and its own price instead of the tick.
  */
 
 function AccessPanel({ lang, initialApp }: { lang: Language; initialApp: AppId }) {
-  const a = COPY[lang].access;
+  const t = COPY[lang];
+  const a = t.access;
   const [selected, setSelected] = useState<AppId>(initialApp);
   const buyUrl = `${BOT_URL}?start=buy_${selected}`;
 
@@ -28,8 +31,24 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp: AppId }
 
       <fieldset className="app-picks">
         <legend className="access-label">{a.whichApp}</legend>
-        {APP_IDS.map((id) => {
+        {SITE_APP_IDS.map((id) => {
           const info = APPS[id][lang];
+          if (!isOnSale(id)) {
+            return (
+              <label key={id} className="app-pick is-soon">
+                <input type="radio" name="access-app" value={id} disabled className="app-pick-input" />
+                <AppEmblem app={id} size="sm" />
+                <span className="app-pick-text">
+                  <span className="app-pick-name">{info.name}</span>
+                  <span className="app-pick-platform">{info.platform}</span>
+                </span>
+                <span className="app-pick-soon">
+                  <span className="soon-tag">{t.apps.soonShort}</span>
+                  {info.price && <span className="app-pick-price">{info.price}</span>}
+                </span>
+              </label>
+            );
+          }
           return (
             <label key={id} className={`app-pick${selected === id ? ' is-on' : ''}`}>
               <input

@@ -58,7 +58,8 @@ export interface SiteCopy {
   titles: { home: string; app: (name: string) => string; demo: (title: string) => string };
   skip: string;
   nav: {
-    home: string; apps: string; demos: string; install: string; faq: string; support: string;
+    /** `projects` — the button that opens the list of apps (top bar, phone menu) and the footer column. */
+    home: string; projects: string; demos: string; install: string; faq: string; support: string;
     menu: string; close: string; language: string; getAccess: string; buyShort: string;
   };
   /** The curtain hero (Hero.tsx): `title` is drawn in 4 lines, the last one in italics; in `lead` the words
@@ -89,13 +90,13 @@ const BOT = '@Andouzbot';
 /* ------------------------------------------------------------------ ru */
 const RU: SiteCopy = {
   titles: {
-    home: 'ANDO — AndoGram и Andusta: Telegram и Instagram по твоим правилам',
+    home: 'ANDO — AndoGram, Andusta и Andeo: Telegram, Instagram и плеер по твоим правилам',
     app: (name) => `${name} — ANDO`,
     demo: (title) => `${title} — попробуй сам | ANDO`,
   },
   skip: 'Перейти к содержимому',
   nav: {
-    home: 'Главная', apps: 'Приложения', demos: 'Попробовать', install: 'Как получить', faq: 'Вопросы',
+    home: 'Главная', projects: 'Проекты', demos: 'Попробовать', install: 'Как получить', faq: 'Вопросы',
     support: 'Поддержка', menu: 'Меню', close: 'Закрыть', language: 'Язык', getAccess: 'Получить доступ', buyShort: 'Купить',
   },
   hero: {
@@ -203,13 +204,13 @@ const RU: SiteCopy = {
 /* ------------------------------------------------------------------ uz */
 const UZ: SiteCopy = {
   titles: {
-    home: 'ANDO — AndoGram va Andusta: Telegram va Instagram sening qoidalaring bo‘yicha',
+    home: 'ANDO — AndoGram, Andusta va Andeo: Telegram, Instagram va pleyer sening qoidalaring bo‘yicha',
     app: (name) => `${name} — ANDO`,
     demo: (title) => `${title} — o‘zing sinab ko‘r | ANDO`,
   },
   skip: 'Asosiy qismga o‘tish',
   nav: {
-    home: 'Bosh sahifa', apps: 'Ilovalar', demos: 'Sinab ko‘rish', install: 'Qanday olish', faq: 'Savollar',
+    home: 'Bosh sahifa', projects: 'Loyihalar', demos: 'Sinab ko‘rish', install: 'Qanday olish', faq: 'Savollar',
     support: 'Yordam', menu: 'Menyu', close: 'Yopish', language: 'Til', getAccess: 'Kirish huquqini olish', buyShort: 'Sotib olish',
   },
   hero: {
@@ -317,13 +318,13 @@ const UZ: SiteCopy = {
 /* ------------------------------------------------------------------ en */
 const EN: SiteCopy = {
   titles: {
-    home: 'ANDO — AndoGram & Andusta: Telegram and Instagram on your terms',
+    home: 'ANDO — AndoGram, Andusta & Andeo: Telegram, Instagram and a player on your terms',
     app: (name) => `${name} — ANDO`,
     demo: (title) => `${title} — try it yourself | ANDO`,
   },
   skip: 'Skip to content',
   nav: {
-    home: 'Home', apps: 'Apps', demos: 'Try it', install: 'How to get it', faq: 'Questions',
+    home: 'Home', projects: 'Projects', demos: 'Try it', install: 'How to get it', faq: 'Questions',
     support: 'Support', menu: 'Menu', close: 'Close', language: 'Language', getAccess: 'Get access', buyShort: 'Buy',
   },
   hero: {

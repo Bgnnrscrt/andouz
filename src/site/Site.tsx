@@ -19,14 +19,24 @@ import { pageKey, parseHash, type Route } from './router';
 const DemoPage = lazy(() => import('./DemoPage'));
 const AccessSheet = lazy(() => import('./AccessSheet'));
 
-const LANGUAGES: Language[] = ['uz', 'ru', 'en'];
+/*
+ * The language. The site ALWAYS opens in Russian (owner 25.11: «по умолчанию всегда и везде на русском, менять
+ * можно только по желанию») — no guessing from the browser, the phone or Telegram. Another language shows up only
+ * after the visitor picked it in the language menu; that own choice is remembered (LANG_KEY) for the next visits.
+ * The old key held choices made while the site opened in Uzbek: it is dropped, so everyone starts from Russian.
+ */
+const DEFAULT_LANG: Language = 'ru';
+const LANGUAGES: Language[] = ['ru', 'uz', 'en'];
+const LANG_KEY = 'ando_lang_choice';
+const OLD_LANG_KEY = 'ando_lang';
 
 const readSavedLang = (): Language => {
   try {
-    const saved = localStorage.getItem('ando_lang') as Language | null;
-    return saved && LANGUAGES.includes(saved) ? saved : 'uz';
+    localStorage.removeItem(OLD_LANG_KEY);
+    const saved = localStorage.getItem(LANG_KEY) as Language | null;
+    return saved && LANGUAGES.includes(saved) ? saved : DEFAULT_LANG;
   } catch {
-    return 'uz';
+    return DEFAULT_LANG;
   }
 };
 
@@ -43,7 +53,7 @@ export function Site() {
   const setLang = useCallback((next: Language) => {
     setLangState(next);
     try {
-      localStorage.setItem('ando_lang', next);
+      localStorage.setItem(LANG_KEY, next);
     } catch {
       // private mode
     }
@@ -68,7 +78,13 @@ export function Site() {
     setAccessLoaded(true);
   }, []);
 
-  const api = useMemo<SiteApi>(() => ({ lang, t, setLang, navigate, openAccess }), [lang, t, setLang, navigate, openAccess]);
+  /** Each app has its own look on its pages (owner 11.11): its page and its demo pages carry data-app (site.css «per-app pages»). */
+  const appTheme = route.page === 'app' || route.page === 'demo' ? route.app : undefined;
+
+  const api = useMemo<SiteApi>(
+    () => ({ lang, t, setLang, navigate, openAccess, currentApp: appTheme }),
+    [lang, t, setLang, navigate, openAccess, appTheme],
+  );
 
   useEffect(() => {
     const onHash = () => {
@@ -92,15 +108,13 @@ export function Site() {
           : t.titles.demo(getDemoPageCopy(route.demo, lang).title);
   }, [route, lang, t]);
 
-  // A new page starts at the top; a section address scrolls to its section.
-  /** Each app has its own look on its pages (owner 11.11): its page and its demo pages carry data-app (site.css «per-app pages»). */
-  const appTheme = route.page === 'app' || route.page === 'demo' ? route.app : undefined;
   useEffect(() => {
     const root = document.documentElement;
     if (appTheme) root.dataset.app = appTheme;
     else delete root.dataset.app;
   }, [appTheme]);
 
+  // A new page starts at the top; a section address scrolls to its section.
   const key = pageKey(route);
   const lastKey = useRef(key);
   useEffect(() => {

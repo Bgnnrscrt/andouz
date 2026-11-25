@@ -1,7 +1,7 @@
 {
   "name": "ANDO Ecosystem",
   "short_name": "ANDO",
-  "description": "AndoGram и Andusta — продвинутые клиенты для Android",
+  "description": "AndoGram, Andusta и Andeo — продвинутые приложения для Android",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f1ece2",

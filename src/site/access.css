@@ -27,7 +27,7 @@
 /* app choice */
 .app-picks {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   border: 0;
 }
@@ -40,7 +40,7 @@
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  padding: 12px 14px;
+  padding: 10px 14px; /* three rows since 25.11 (Andeo): a little tighter, so the pay button stays on a phone's screen */
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--card);
@@ -66,6 +66,38 @@
 }
 .app-pick .emblem--andusta {
   background: var(--burgundy);
+}
+.app-pick .emblem--andeo {
+  background: var(--cognac);
+}
+/* an app that is not on sale yet (Andeo): on the list like on the home page, but it cannot be chosen —
+   a dashed frame and «Скоро» (.soon-tag, site.css) where the tick of the others is */
+.app-pick.is-soon {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.app-pick.is-soon .app-pick-name {
+  color: var(--ink-2);
+}
+/* the narrowest phones (320 px): tighter rows, so the Uzbek «video va musiqa» stays on one line next to «Tez orada» */
+@media (max-width: 340px) {
+  .app-pick {
+    gap: 10px;
+    padding-inline: 10px;
+  }
+}
+/* in place of the tick: «Скоро» and, under it, what the app will cost */
+.app-pick-soon {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 5px;
+}
+.app-pick-price {
+  font: 600 13px/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  color: var(--ink-2);
 }
 .app-pick-text {
   display: grid;

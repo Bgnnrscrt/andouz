@@ -1,5 +1,5 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
-import type { AppId, Language } from '../types';
+import type { AppId, Language, SiteAppId } from '../types';
 import type { SiteCopy } from './copy';
 
 export interface SiteApi {
@@ -9,6 +9,8 @@ export interface SiteApi {
   /** Go to a hash route; from an open menu it replaces the menu's history entry. */
   navigate: (hash: string) => void;
   openAccess: (app?: AppId) => void;
+  /** The app whose page (or demo page) is open — marked in the lists of projects. */
+  currentApp?: SiteAppId;
 }
 
 export const SiteContext = createContext<SiteApi | null>(null);
@@ -25,12 +27,15 @@ export function Link({
   className,
   children,
   ariaLabel,
+  current,
   onNavigate,
 }: {
   to: string;
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
+  /** Marks the link of the place the visitor is in (aria-current). */
+  current?: boolean;
   onNavigate?: () => void;
 }) {
   const { navigate } = useSite();
@@ -41,7 +46,7 @@ export function Link({
     navigate(to);
   };
   return (
-    <a href={to} className={className} onClick={onClick} aria-label={ariaLabel}>
+    <a href={to} className={className} onClick={onClick} aria-label={ariaLabel} aria-current={current || undefined}>
       {children}
     </a>
   );
