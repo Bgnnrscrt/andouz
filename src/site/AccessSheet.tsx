@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, ChevronDown, ExternalLink, Star, Ticket } from 'lucide-react';
 import type { AppId, Language } from '../types';
@@ -14,49 +14,152 @@ import './access.css';
  * APK shelf). A coupon or a promo code is entered in the bot too (?start=redeem). On a computer a QR of the same link opens the
  * bot on the phone, where the app gets installed. No downloads, codes or API calls on the site.
  *
- * The app is chosen with ONE button, like in the top bar (owner 01.12: «в окне тоже должна быть кнопка «Проекты», при
- * нажатии открывается список приложений»): the button shows the chosen app and the word «Проекты ▾»; a tap opens the
- * list of every app of the site under it, a tap on an app chooses it and closes the list. Each app has its own price
- * (AndoGram, Andusta — 1000 ★, Andeo — 300 ★), so the price block and the pay link follow the choice. An app that
- * is not on sale yet (none right now) would be a row that cannot be chosen — «Скоро» and its price instead of the tick.
+ * How the app is chosen (the owner's pick of 01.12 out of three live looks; his first order was «в окне тоже должна
+ * быть кнопка «Проекты», при нажатии открывается список приложений», and a home-made mix of a value, a word and a pile
+ * of cards he rejected: «ничего не понятно, сделай нормально»):
+ *   - the general «Получить доступ» opens on the list itself — «Проекты · выбери приложение», a row per app with its
+ *     price; the price block and the pay button appear after the choice;
+ *   - once an app is chosen (or the window was opened for a certain app — from its card or its page) the list folds
+ *     into an ordinary field «Проекты»: the chosen app and a «v»; a tap opens the same list as a small floating menu
+ *     with a tick on the chosen app.
+ * Each app has its own price (AndoGram, Andusta — 1000 ★, Andeo — 300 ★), so the price and the pay link follow the choice.
  */
 
-function AccessPanel({ lang, initialApp }: { lang: Language; initialApp: AppId }) {
+/** The list of the apps: a row per app — emblem, name, purpose, price; the chosen one has a tick. */
+function AppMenu({
+  lang,
+  selected,
+  floating,
+  onPick,
+  onClose,
+}: {
+  lang: Language;
+  selected: AppId | null;
+  floating: boolean;
+  onPick: (id: AppId) => void;
+  onClose: () => void;
+}) {
+  const t = COPY[lang];
+  const ref = useRef<HTMLDivElement>(null);
+
+  // A floating list takes the focus (the chosen app, else the first one), so the arrows and Enter work at once.
+  useEffect(() => {
+    if (!floating) return;
+    const list = ref.current;
+    (list?.querySelector<HTMLElement>('[aria-selected="true"]') ?? list?.querySelector<HTMLElement>('button:not([disabled])'))?.focus({
+      preventScroll: true,
+    });
+  }, [floating]);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && floating) {
+      e.preventDefault();
+      e.stopPropagation(); // the list closes, the window stays
+      onClose();
+      return;
+    }
+    if (e.key === 'Tab' && floating) {
+      onClose();
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    const rows = Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []);
+    if (rows.length === 0) return;
+    e.preventDefault();
+    const at = rows.indexOf(document.activeElement as HTMLElement);
+    const last = rows.length - 1;
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? last : e.key === 'ArrowDown' ? (at >= last ? 0 : at + 1) : at <= 0 ? last : at - 1;
+    rows[next].focus({ preventScroll: true });
+  };
+
+  return (
+    <div
+      id="access-apps"
+      ref={ref}
+      role="listbox"
+      aria-label={t.access.whichApp}
+      className={`app-menu${floating ? ' is-floating' : ''}`}
+      onKeyDown={onKeyDown}
+    >
+      {SITE_APP_IDS.map((id) => {
+        const app = APPS[id][lang];
+        const sale = isOnSale(id);
+        const on = selected === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="option"
+            aria-selected={on}
+            disabled={!sale}
+            data-app={id}
+            className={`app-opt${on ? ' is-on' : ''}`}
+            onClick={() => sale && onPick(id)}
+          >
+            <AppEmblem app={id} size="sm" />
+            <span className="app-pick-text">
+              <span className="app-pick-name">{app.name}</span>
+              <span className="app-pick-platform">{app.platform}</span>
+            </span>
+            {!sale && <span className="soon-tag">{t.apps.soonShort}</span>}
+            <span className="app-opt-price">{app.price}</span>
+            <span className="app-opt-check" aria-hidden="true">
+              {on && <Check size={18} strokeWidth={2.4} />}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function AccessPanel({ lang, initialApp }: { lang: Language; initialApp?: AppId }) {
   const t = COPY[lang];
   const a = t.access;
-  const [selected, setSelected] = useState<AppId>(initialApp);
+  // Nothing is chosen until the visitor picks — unless the window was opened for a certain app.
+  const [selected, setSelected] = useState<AppId | null>(initialApp ?? null);
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const listRef = useRef<HTMLFieldSetElement>(null);
-  /** Opened from the keyboard: the focus goes to the chosen app in the list. */
-  const focusList = useRef(false);
-  /** The choice came from a tap or a click (not from the arrow keys, which only walk the list). */
-  const byPointer = useRef(false);
-  const info = APPS[selected][lang];
-  const buyUrl = `${BOT_URL}?start=buy_${selected}`;
+  const info = selected ? APPS[selected][lang] : null;
+  const buyUrl = selected ? `${BOT_URL}?start=buy_${selected}` : '';
 
+  // A tap outside the chooser closes the list.
   useEffect(() => {
-    if (!open || !focusList.current) return;
-    focusList.current = false;
-    listRef.current?.querySelector<HTMLElement>('input:checked')?.focus({ preventScroll: true });
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
 
-  const close = (focusButton: boolean) => {
+  const close = () => {
     setOpen(false);
-    if (focusButton) btnRef.current?.focus({ preventScroll: true });
+    btnRef.current?.focus({ preventScroll: true });
   };
-  const onToggle = (e: MouseEvent) => {
-    focusList.current = !open && e.detail === 0; // Enter / Space on the button
-    setOpen((v) => !v);
+  const pick = (id: AppId) => {
+    setSelected(id);
+    setOpen(false);
+    // the button appears / changes with the choice: give it the focus on the next frame
+    requestAnimationFrame(() => btnRef.current?.focus({ preventScroll: true }));
   };
-  // In the list: Enter or Space confirm the app the arrows stopped on; Esc closes the list only (not the window).
-  const onListKey = (e: KeyboardEvent) => {
-    byPointer.current = false;
-    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      e.stopPropagation();
-      close(true);
-    }
+  const trigger = {
+    ref: btnRef,
+    type: 'button' as const,
+    'aria-haspopup': 'listbox' as const,
+    'aria-expanded': open,
+    'aria-controls': open ? 'access-apps' : undefined,
+    onClick: () => setOpen((v) => !v),
+    onKeyDown: (e: KeyboardEvent) => {
+      if (open && e.key === 'Escape') {
+        e.stopPropagation();
+        close();
+      } else if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    },
   };
 
   return (
@@ -65,120 +168,76 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp: AppId }
         {a.title}
       </h2>
 
-      <div className="app-select">
-        <button
-          ref={btnRef}
-          type="button"
-          className="app-select-btn"
-          aria-expanded={open}
-          aria-controls={open ? 'access-apps' : undefined}
-          aria-label={`${t.nav.projects}: ${info.name}, ${info.platform}`}
-          onClick={onToggle}
-          onKeyDown={(e) => {
-            if (open && e.key === 'Escape') {
-              e.stopPropagation();
-              close(true);
-            }
-          }}
-        >
-          <AppEmblem app={selected} size="sm" />
-          <span className="app-pick-text">
-            <span className="app-pick-name">{info.name}</span>
-            <span className="app-pick-platform">{info.platform}</span>
+      {!info ? (
+        // nothing chosen yet: the list itself is the first step
+        <div className="app-select" ref={rootRef}>
+          <span className="access-label">
+            {t.nav.projects} · {a.choose}
           </span>
-          <span className="app-select-more">
+          <AppMenu lang={lang} selected={null} floating={false} onPick={pick} onClose={close} />
+        </div>
+      ) : (
+        <div className="app-select" ref={rootRef}>
+          <span className="access-label" id="access-app-label">
             {t.nav.projects}
-            <ChevronDown size={14} strokeWidth={1.9} aria-hidden="true" className="drop-chev" />
           </span>
-        </button>
+          <button {...trigger} className="app-field" aria-labelledby="access-app-label access-app-value">
+            <AppEmblem app={selected!} size="sm" />
+            <span className="app-pick-text" id="access-app-value">
+              <span className="app-pick-name">{info.name}</span>
+              <span className="app-pick-platform">{info.platform}</span>
+            </span>
+            <ChevronDown size={22} strokeWidth={1.7} aria-hidden="true" className="drop-chev" />
+          </button>
+          {open && <AppMenu lang={lang} selected={selected} floating onPick={pick} onClose={close} />}
+        </div>
+      )}
 
-        {open && (
-          <fieldset id="access-apps" className="app-picks" ref={listRef} onKeyDown={onListKey}>
-            <legend className="sr-only">{a.whichApp}</legend>
-            {SITE_APP_IDS.map((id) => {
-              const app = APPS[id][lang];
-              if (!isOnSale(id)) {
-                return (
-                  <label key={id} className="app-pick is-soon">
-                    <input type="radio" name="access-app" value={id} disabled className="app-pick-input" />
-                    <AppEmblem app={id} size="sm" />
-                    <span className="app-pick-text">
-                      <span className="app-pick-name">{app.name}</span>
-                      <span className="app-pick-platform">{app.platform}</span>
-                    </span>
-                    <span className="app-pick-soon">
-                      <span className="soon-tag">{t.apps.soonShort}</span>
-                      <span className="app-pick-price">{app.price}</span>
-                    </span>
-                  </label>
-                );
-              }
-              return (
-                <label
-                  key={id}
-                  className={`app-pick${selected === id ? ' is-on' : ''}`}
-                  onPointerDown={() => {
-                    byPointer.current = true;
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="access-app"
-                    value={id}
-                    checked={selected === id}
-                    onChange={() => setSelected(id)}
-                    onClick={() => {
-                      // a tap chooses and closes (also on the app that is already chosen); the arrow keys only walk
-                      if (!byPointer.current) return;
-                      byPointer.current = false;
-                      close(true);
-                    }}
-                    className="app-pick-input"
-                  />
-                  <AppEmblem app={id} size="sm" />
-                  <span className="app-pick-text">
-                    <span className="app-pick-name">{app.name}</span>
-                    <span className="app-pick-platform">{app.platform}</span>
-                  </span>
-                  <span className="app-pick-price">{app.price}</span>
-                  <span className="app-pick-mark" aria-hidden="true">
-                    {selected === id && <Check size={16} strokeWidth={2.2} />}
-                  </span>
-                </label>
-              );
-            })}
-          </fieldset>
-        )}
-      </div>
+      {info && (
+        <>
+          <div className="price">
+            <span className="price-value">{info.price}</span>
+            <span className="price-note">{a.priceNote}</span>
+          </div>
 
-      <div className="price">
-        <span className="price-value">{info.price}</span>
-        <span className="price-note">{a.priceNote}</span>
-      </div>
-
-      <a className="btn btn--brass btn--block btn--lg" href={buyUrl} target="_blank" rel="noopener noreferrer" data-autofocus>
-        <Star size={18} fill="currentColor" aria-hidden="true" />
-        {a.pay}
-        <ExternalLink size={16} aria-hidden="true" />
-      </a>
-      <p className="access-hint">{a.payHint}</p>
+          <a className="btn btn--brass btn--block btn--lg" href={buyUrl} target="_blank" rel="noopener noreferrer" data-autofocus>
+            <Star size={18} fill="currentColor" aria-hidden="true" />
+            {a.pay}
+            <ExternalLink size={16} aria-hidden="true" />
+          </a>
+          <p className="access-hint">{a.payHint}</p>
+        </>
+      )}
 
       <a className="promo-link" href={`${BOT_URL}?start=redeem`} target="_blank" rel="noopener noreferrer">
         <Ticket size={18} aria-hidden="true" />
         {a.promo}
       </a>
 
-      <div className="qr-box">
-        <div className="qr">
-          <QRCodeSVG value={buyUrl} size={112} level="M" bgColor="#faf7f0" fgColor="#17251e" title={info.name} />
+      {info && (
+        <div className="qr-box">
+          <div className="qr">
+            <QRCodeSVG value={buyUrl} size={112} level="M" bgColor="#faf7f0" fgColor="#17251e" title={info.name} />
+          </div>
+          <p className="qr-side">{a.qrHint}</p>
         </div>
-        <p className="qr-side">{a.qrHint}</p>
-      </div>
+      )}
     </div>
   );
 }
 
-export default function AccessSheet({ open, app, lang, onClose }: { open: boolean; app: AppId; lang: Language; onClose: () => void }) {
+export default function AccessSheet({
+  open,
+  app,
+  lang,
+  onClose,
+}: {
+  open: boolean;
+  /** The app the window was opened for (its card, its page); none — the general «Получить доступ»: the visitor chooses first. */
+  app?: AppId;
+  lang: Language;
+  onClose: () => void;
+}) {
   // A fresh panel on every opening (it starts from the requested app): a render-time update.
   const [session, setSession] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);

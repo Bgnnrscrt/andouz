@@ -24,83 +24,29 @@
   text-align: center;
 }
 
-/* app choice: ONE button — the chosen app and «Проекты ▾», as in the top bar (owner 01.12) — that opens the list of
-   the apps right under it; a tap on an app chooses it and closes the list */
+/* app choice (the owner's pick of 01.12): first the list itself — «Проекты · выбери приложение», a row per app with its
+   price; after the choice it folds into an ordinary field «Проекты» with the chosen app and a «v», and the same list
+   opens under the field as a small floating menu (a tick on the chosen app) — like the top bar's list of projects */
 .app-select {
+  position: relative; /* the floating list hangs from it */
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
-.app-select-btn {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 64px;
-  padding: 10px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r);
-  background: var(--card);
-  text-align: left;
+/* an app: emblem, name, purpose — in the field and in the rows of the list */
+.app-pick-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
 }
-.app-select-btn[aria-expanded='true'] {
-  border-color: var(--green);
-}
-.app-select-btn:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 3px;
-}
-/* the word and the «v» are set like the top bar's «Проекты ▾» button */
-.app-select-more {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--brass);
-  font: 500 14px/1 var(--font-body);
-  letter-spacing: 0.03em;
+.app-pick-name {
+  font: 600 22px/1.1 var(--font-display);
   color: var(--heading);
 }
-.app-select-btn[aria-expanded='true'] .drop-chev {
-  transform: rotate(180deg);
-}
-.app-picks {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  border: 0;
-  animation: drop-in 0.18s var(--ease); /* keyframes: site.css */
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-picks {
-    animation: none;
-  }
-}
-.app-pick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 64px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--card);
-  cursor: pointer;
-}
-.app-pick.is-on {
-  border-color: var(--green);
-  box-shadow: inset 0 0 0 1px var(--green);
-}
-.app-pick-input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.app-pick:has(.app-pick-input:focus-visible) {
-  outline: 2px solid var(--brass);
-  outline-offset: 3px;
+.app-pick-platform {
+  font-size: 13px;
+  color: var(--ink-3);
 }
 .app-select .emblem {
   border: 0;
@@ -113,65 +59,108 @@
 .app-select .emblem--andeo {
   background: var(--cognac);
 }
-/* an app that is not on sale yet (none right now; Andeo until 01.12): on the list, but it cannot be chosen —
-   a dashed frame and «Скоро» (.soon-tag, site.css) where the tick of the others is */
-.app-pick.is-soon {
-  border-style: dashed;
-  background: transparent;
-  cursor: default;
+/* the field: the chosen app and a «v», under the label «Проекты» */
+.app-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--card);
+  text-align: left;
 }
-.app-pick.is-soon .app-pick-name {
+.app-field[aria-expanded='true'] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.app-field .drop-chev {
   color: var(--ink-2);
 }
-/* the narrowest phones (320 px): tighter rows, so the Uzbek «Instagram uchun» / «video va musiqa» stay on one line */
-@media (max-width: 340px) {
-  .app-pick,
-  .app-select-btn {
-    gap: 10px;
-    padding-inline: 10px;
-  }
+.app-field:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
 }
-/* in place of the tick: «Скоро» and, under it, what the app will cost */
-.app-pick-soon {
+/* the list: in the flow while nothing is chosen, floating under the field afterwards */
+.app-menu {
   display: grid;
-  flex: none;
-  justify-items: end;
-  gap: 5px;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
 }
-/* an app's price in the list (each app has its own) */
-.app-pick-price {
+.app-menu.is-floating {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 2px rgba(64, 48, 22, 0.08), 0 24px 44px -18px rgba(64, 48, 22, 0.6);
+  animation: drop-in 0.18s var(--ease); /* keyframes: site.css */
+}
+.app-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 8px 8px 10px;
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+.app-opt.is-on {
+  background: var(--green-soft);
+}
+.app-opt:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -2px;
+}
+.app-opt:disabled {
+  cursor: default;
+}
+.app-opt:disabled .app-pick-name {
+  color: var(--ink-2);
+}
+.app-opt-price {
   flex: none;
-  font: 600 13px/1 var(--font-body);
+  font: 600 14px/1 var(--font-body);
   font-variant-numeric: lining-nums;
   white-space: nowrap;
   color: var(--ink-2);
 }
-.app-pick-text {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-}
-.app-pick-name {
-  font: 600 22px/1.1 var(--font-display);
-  color: var(--heading);
-}
-.app-pick-platform {
-  font-size: 13px;
-  color: var(--ink-3);
-}
-.app-pick-mark {
+.app-opt-check {
   display: grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  color: #f6f1e6;
+  width: 20px;
+  color: var(--green);
 }
-.app-pick.is-on .app-pick-mark {
-  border-color: var(--green);
-  background: var(--green);
+@media (hover: hover) and (pointer: fine) {
+  .app-opt:not(:disabled):hover {
+    background: var(--green-soft);
+  }
+  .app-field:hover {
+    border-color: var(--green);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-menu.is-floating {
+    animation: none;
+  }
+}
+/* the narrowest phones (320 px): a little tighter, so every row keeps to one line */
+@media (max-width: 340px) {
+  .app-field,
+  .app-opt {
+    gap: 10px;
+  }
+  .app-field {
+    padding-inline: 10px;
+  }
 }
 
 /* price */

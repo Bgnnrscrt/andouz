@@ -82,7 +82,7 @@ export interface SiteCopy {
   sticky: { text: string; from: (price: string) => string };
   /** `whichApp` names the list that the «Проекты» button opens (for screen readers); the price shown is the chosen app's own. */
   access: {
-    title: string; whichApp: string; priceNote: string; pay: string; payHint: string;
+    title: string; whichApp: string; choose: string; priceNote: string; pay: string; payHint: string;
     promo: string; qrHint: string; close: string;
   };
   errors: { page: string; window: string; reload: string; close: string };
@@ -193,6 +193,7 @@ const RU: SiteCopy = {
   access: {
     title: 'Получить доступ',
     whichApp: 'Приложение',
+    choose: 'Выбери приложение',
     priceNote: 'Разовая оплата Telegram Stars · обновления включены',
     pay: 'Оплатить в боте',
     payHint: `Откроется ${BOT}. После оплаты он выдаст купон и по нему сразу пришлёт код активации и сам файл приложения.`,
@@ -306,6 +307,7 @@ const UZ: SiteCopy = {
   access: {
     title: 'Kirish huquqini olish',
     whichApp: 'Ilova',
+    choose: 'Ilovani tanla',
     priceNote: 'Telegram Stars bilan bir martalik to‘lov · yangilanishlar kiradi',
     pay: 'Botda to‘lash',
     payHint: `${BOT} ochiladi. To‘lovdan keyin u kupon beradi va u bo‘yicha darhol faollashtirish kodini va ilova faylining o‘zini yuboradi.`,
@@ -419,6 +421,7 @@ const EN: SiteCopy = {
   access: {
     title: 'Get access',
     whichApp: 'App',
+    choose: 'Choose an app',
     priceNote: 'One-time payment in Telegram Stars · updates included',
     pay: 'Pay in the bot',
     payHint: `${BOT} opens. After payment it gives you a coupon and at once sends your activation code and the app file itself for it.`,

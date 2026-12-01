@@ -46,7 +46,7 @@ export function Site() {
   const [lang, setLangState] = useState<Language>(readSavedLang);
   const [route, setRoute] = useState<Route>(() => parseHash());
   const [menuOpen, setMenuOpen] = useState(false);
-  const [access, setAccess] = useState<{ open: boolean; app: AppId }>({ open: false, app: 'andogram' });
+  const [access, setAccess] = useState<{ open: boolean; app?: AppId }>({ open: false });
   const [accessLoaded, setAccessLoaded] = useState(false);
   const t = COPY[lang];
 
@@ -72,7 +72,8 @@ export function Site() {
     }
   }, []);
 
-  const openAccess = useCallback((app: AppId = 'andogram') => {
+  /** `app` — the window opens for that app (its card, its page); without it the visitor chooses first. */
+  const openAccess = useCallback((app?: AppId) => {
     setMenuOpen(false);
     setAccess({ open: true, app });
     setAccessLoaded(true);
