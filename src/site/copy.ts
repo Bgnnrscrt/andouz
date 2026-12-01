@@ -38,8 +38,8 @@ export interface AppCopy {
   rival?: string;
   /** Title of the comparison on the app page. Default: `appPage.compare` («with the official app»). */
   compareTitle?: string;
-  /** Price of an app that is not on sale yet, shown next to «Скоро» (apps on sale: 1000 ★ in the buttons). */
-  price?: string;
+  /** What the app costs («1000 ★»): its buy buttons, the access window, the phone buy bar; next to «Скоро» while it is not on sale. */
+  price: string;
   tagline: string;
   lead: string;
   version: string;
@@ -69,7 +69,8 @@ export interface SiteCopy {
   };
   highlights: { kicker: string; title: string; items: { icon: IconName; title: string; text: string; app: AppId; demo?: DemoId }[]; open: string; try: string };
   demos: { kicker: string; title: string; lead: string; start: string; items: { id: DemoId; title: string; text: string; time: string }[] };
-  /** `soon` / `soonShort` (+ the app's `price`) — instead of the buy button of an app that is not on sale yet (not in APP_IDS). */
+  /** `buy` goes with the app's own price («Купить · 300 ★»). `soon` / `soonShort` (+ the price) — instead of the buy button of
+   *  an app that is not on sale yet (not in APP_IDS; none right now). */
   apps: { kicker: string; title: string; details: string; buy: string; soon: string; soonShort: string; tests: string };
   compare: { kicker: string; title: string; official: string; ours: string; test: string };
   install: { kicker: string; title: string; steps: { title: string; text: string }[]; note: string; cta: string };
@@ -77,15 +78,22 @@ export interface SiteCopy {
   footer: { about: string; sections: string; contact: string; bot: string; disclaimer: string; rights: string };
   appPage: { back: string; kicker: string; facts: { version: string; size: string; android: string; updated: string }; top: string; more: string; compare: string; whatsNew: string; tryDemo: string; buy: string; test: string };
   demoPage: { kicker: string; back: (name: string) => string; roles: string };
-  sticky: { text: string; price: string };
+  /** The phone buy bar: on an app page it shows that app's price, on the other pages `from(the lowest price)` — «от 300 ★». */
+  sticky: { text: string; from: (price: string) => string };
+  /** `whichApp` names the list that the «Проекты» button opens (for screen readers); the price shown is the chosen app's own. */
   access: {
-    title: string; whichApp: string; price: string; priceNote: string; pay: string; payHint: string;
+    title: string; whichApp: string; priceNote: string; pay: string; payHint: string;
     promo: string; qrHint: string; close: string;
   };
   errors: { page: string; window: string; reload: string; close: string };
 }
 
 const BOT = '@Andouzbot';
+
+/* What each app costs in the bot (Telegram Stars, once and forever). AndoGram and Andusta share a price — the
+   «как получить» step and the «как оплатить?» answer say «по 1000 ★» for the two. Andeo: 300 ★ (owner 10.11), on sale
+   since 01.12.2026. Change a price here AND in the bot (CTO bot → товар). */
+const PRICE = { andogram: '1000 ★', andusta: '1000 ★', andeo: '300 ★' } as const;
 
 /* ------------------------------------------------------------------ ru */
 const RU: SiteCopy = {
@@ -139,7 +147,7 @@ const RU: SiteCopy = {
     kicker: 'Как получить',
     title: 'Три шага — и готово',
     steps: [
-      { title: 'Оплати доступ', text: `1000 ★ Telegram Stars в нашем боте ${BOT}. Бот выдаст купон: нажми «Получить приложение сейчас» — и он пришлёт код активации и сам файл. Уже есть купон? Отправь его боту.` },
+      { title: 'Оплати доступ', text: `Telegram Stars в нашем боте ${BOT}: AndoGram и Andusta — по ${PRICE.andogram}, Andeo — ${PRICE.andeo}. Бот выдаст купон: нажми «Получить приложение сейчас» — и он пришлёт код активации и сам файл. Уже есть купон? Отправь его боту.` },
       { title: 'Установи файл', text: 'Открой APK, который прислал бот, и разреши установку из этого источника — Android спросит один раз. Так он предупреждает о любом приложении не из Google Play.' },
       { title: 'Введи код', text: 'При первом запуске введи код активации — приложение привяжется к твоему телефону.' },
     ],
@@ -153,7 +161,7 @@ const RU: SiteCopy = {
       { q: 'Это безопасно для моего аккаунта?', a: 'Приложения общаются с Telegram и Instagram так же, как официальные. Риск блокировки небольшой, но честно: ни одно неофициальное приложение не даёт стопроцентных гарантий.' },
       { q: 'Нужен ли Root?', a: 'Нет. Приложение ставится как обычное, из APK-файла.' },
       { q: 'Мой обычный Telegram или Instagram удалится?', a: 'Нет. Andusta ставится рядом с Instagram отдельным приложением. AndoGram — тоже отдельное приложение: официальный Telegram остаётся на месте.' },
-      { q: 'Как оплатить?', a: `Через Telegram Stars в боте ${BOT}: 1000 ★ за приложение. После оплаты бот выдаст купон и по нему пришлёт файл и код активации. Если у тебя есть купон или промокод на скидку — просто отправь его боту.` },
+      { q: 'Как оплатить?', a: `Через Telegram Stars в боте ${BOT}: AndoGram и Andusta — по ${PRICE.andogram}, Andeo — ${PRICE.andeo}. После оплаты бот выдаст купон и по нему пришлёт файл и код активации. Если у тебя есть купон или промокод на скидку — просто отправь его боту.` },
       { q: 'Что такое код активации?', a: 'Одноразовый код, который бот присылает вместе с файлом приложения. Его вводят при первом запуске — так приложение привязывается к твоему телефону.' },
       { q: 'Почему Android предупреждает при установке?', a: 'Так Android реагирует на любое приложение не из Google Play. В наших приложениях нет вредоносного кода — нажми «Всё равно установить».' },
       { q: 'Работает на iPhone?', a: 'Нет, только на Android 8.0 и новее.' },
@@ -177,15 +185,14 @@ const RU: SiteCopy = {
     compare: 'Сравнение с официальным',
     whatsNew: 'Что нового',
     tryDemo: 'Попробовать',
-    buy: 'Купить · 1000 ★',
+    buy: 'Купить',
     test: 'тест',
   },
   demoPage: { kicker: 'Попробуй сам', back: (name) => name, roles: 'Кто есть кто' },
-  sticky: { text: 'Получить доступ', price: '1000 ★' },
+  sticky: { text: 'Получить доступ', from: (price) => `от ${price}` },
   access: {
     title: 'Получить доступ',
     whichApp: 'Приложение',
-    price: '1000 ★',
     priceNote: 'Разовая оплата Telegram Stars · обновления включены',
     pay: 'Оплатить в боте',
     payHint: `Откроется ${BOT}. После оплаты он выдаст купон и по нему сразу пришлёт код активации и сам файл приложения.`,
@@ -253,7 +260,7 @@ const UZ: SiteCopy = {
     kicker: 'Qanday olish',
     title: 'Uch qadam — tayyor',
     steps: [
-      { title: 'Kirish huquqi uchun to‘la', text: `${BOT} botimizda 1000 ★ Telegram Stars. Bot kupon beradi: «Ilovani hozir olish» tugmasini bos — u faollashtirish kodini va faylning o‘zini yuboradi. Kuponing bormi? Uni botga yubor.` },
+      { title: 'Kirish huquqi uchun to‘la', text: `${BOT} botimizda Telegram Stars bilan: AndoGram va Andusta — har biri ${PRICE.andogram}, Andeo — ${PRICE.andeo}. Bot kupon beradi: «Ilovani hozir olish» tugmasini bos — u faollashtirish kodini va faylning o‘zini yuboradi. Kuponing bormi? Uni botga yubor.` },
       { title: 'Faylni o‘rnat', text: 'Bot yuborgan APK faylni och va shu manbadan o‘rnatishga ruxsat ber — Android bir marta so‘raydi. U Google Playdan bo‘lmagan har qanday ilova haqida shunday ogohlantiradi.' },
       { title: 'Kodni kirit', text: 'Birinchi ishga tushirishda faollashtirish kodini kirit — ilova telefoningga bog‘lanadi.' },
     ],
@@ -267,7 +274,7 @@ const UZ: SiteCopy = {
       { q: 'Akkauntim uchun xavfsizmi?', a: 'Ilovalar Telegram va Instagram bilan rasmiylari kabi muloqot qiladi. Bloklanish xavfi kichik, lekin rostini aytsak: hech bir norasmiy ilova yuz foiz kafolat bermaydi.' },
       { q: 'Root kerakmi?', a: 'Yo‘q. Ilova oddiy ilova kabi, APK fayldan o‘rnatiladi.' },
       { q: 'Oddiy Telegram yoki Instagramim o‘chib ketadimi?', a: 'Yo‘q. Andusta Instagram yonida alohida ilova bo‘lib o‘rnatiladi. AndoGram ham alohida ilova: rasmiy Telegram joyida qoladi.' },
-      { q: 'Qanday to‘lash mumkin?', a: `${BOT} botida Telegram Stars orqali: bitta ilova uchun 1000 ★. To‘lovdan keyin bot kupon beradi va u bo‘yicha fayl hamda faollashtirish kodini yuboradi. Kupon yoki chegirma promokoding bo‘lsa — uni shunchaki botga yubor.` },
+      { q: 'Qanday to‘lash mumkin?', a: `${BOT} botida Telegram Stars orqali: AndoGram va Andusta — har biri ${PRICE.andogram}, Andeo — ${PRICE.andeo}. To‘lovdan keyin bot kupon beradi va u bo‘yicha fayl hamda faollashtirish kodini yuboradi. Kupon yoki chegirma promokoding bo‘lsa — uni shunchaki botga yubor.` },
       { q: 'Faollashtirish kodi nima?', a: 'Bot ilova fayli bilan birga yuboradigan bir martalik kod. U birinchi ishga tushirishda kiritiladi — shu bilan ilova telefoningga bog‘lanadi.' },
       { q: 'Nega Android o‘rnatishda ogohlantiradi?', a: 'Android Google Playdan bo‘lmagan har qanday ilovaga shunday munosabatda bo‘ladi. Ilovalarimizda zararli kod yo‘q — «Baribir o‘rnatish»ni bos.' },
       { q: 'iPhone’da ishlaydimi?', a: 'Yo‘q, faqat Android 8.0 va undan yangi versiyalarda.' },
@@ -291,15 +298,14 @@ const UZ: SiteCopy = {
     compare: 'Rasmiy ilova bilan taqqoslash',
     whatsNew: 'Yangiliklar',
     tryDemo: 'Sinab ko‘rish',
-    buy: 'Sotib olish · 1000 ★',
+    buy: 'Sotib olish',
     test: 'sinov',
   },
   demoPage: { kicker: 'O‘zing sinab ko‘r', back: (name) => name, roles: 'Kim kim' },
-  sticky: { text: 'Kirish huquqini olish', price: '1000 ★' },
+  sticky: { text: 'Kirish huquqini olish', from: (price) => `${price} dan` },
   access: {
     title: 'Kirish huquqini olish',
     whichApp: 'Ilova',
-    price: '1000 ★',
     priceNote: 'Telegram Stars bilan bir martalik to‘lov · yangilanishlar kiradi',
     pay: 'Botda to‘lash',
     payHint: `${BOT} ochiladi. To‘lovdan keyin u kupon beradi va u bo‘yicha darhol faollashtirish kodini va ilova faylining o‘zini yuboradi.`,
@@ -367,7 +373,7 @@ const EN: SiteCopy = {
     kicker: 'How to get it',
     title: 'Three steps and you’re done',
     steps: [
-      { title: 'Pay for access', text: `1000 ★ Telegram Stars in our bot ${BOT}. The bot gives you a coupon: tap “Get the app now” and it sends your activation code and the file itself. Already have a coupon? Send it to the bot.` },
+      { title: 'Pay for access', text: `Telegram Stars in our bot ${BOT}: AndoGram and Andusta are ${PRICE.andogram} each, Andeo is ${PRICE.andeo}. The bot gives you a coupon: tap “Get the app now” and it sends your activation code and the file itself. Already have a coupon? Send it to the bot.` },
       { title: 'Install the file', text: 'Open the APK the bot sent and allow installs from this source — Android asks once. It warns like this about any app that isn’t from Google Play.' },
       { title: 'Enter the code', text: 'On first launch, enter the activation code — the app gets tied to your phone.' },
     ],
@@ -381,7 +387,7 @@ const EN: SiteCopy = {
       { q: 'Is it safe for my account?', a: 'The apps talk to Telegram and Instagram the same way the official ones do. The risk of a ban is small, but honestly: no unofficial app can give a hundred percent guarantee.' },
       { q: 'Do I need root?', a: 'No. It installs like any app, from an APK file.' },
       { q: 'Will my regular Telegram or Instagram be removed?', a: 'No. Andusta installs next to Instagram as a separate app. AndoGram is a separate app too: the official Telegram stays where it is.' },
-      { q: 'How do I pay?', a: `With Telegram Stars in the bot ${BOT}: 1000 ★ per app. After payment the bot gives you a coupon and sends the file and the activation code for it. If you have a coupon or a promo code for a discount, just send it to the bot.` },
+      { q: 'How do I pay?', a: `With Telegram Stars in the bot ${BOT}: AndoGram and Andusta are ${PRICE.andogram} each, Andeo is ${PRICE.andeo}. After payment the bot gives you a coupon and sends the file and the activation code for it. If you have a coupon or a promo code for a discount, just send it to the bot.` },
       { q: 'What is the activation code?', a: 'A one-time code the bot sends together with the app file. You enter it on first launch — that ties the app to your phone.' },
       { q: 'Why does Android warn me when installing?', a: 'Android does that for any app that isn’t from Google Play. There’s no malicious code in our apps — tap “Install anyway”.' },
       { q: 'Does it work on iPhone?', a: 'No, only on Android 8.0 and newer.' },
@@ -405,15 +411,14 @@ const EN: SiteCopy = {
     compare: 'Compared with the official app',
     whatsNew: 'What’s new',
     tryDemo: 'Try it',
-    buy: 'Buy · 1000 ★',
+    buy: 'Buy',
     test: 'beta',
   },
   demoPage: { kicker: 'Try it yourself', back: (name) => name, roles: 'Who is who' },
-  sticky: { text: 'Get access', price: '1000 ★' },
+  sticky: { text: 'Get access', from: (price) => `from ${price}` },
   access: {
     title: 'Get access',
     whichApp: 'App',
-    price: '1000 ★',
     priceNote: 'One-time payment in Telegram Stars · updates included',
     pay: 'Pay in the bot',
     payHint: `${BOT} opens. After payment it gives you a coupon and at once sends your activation code and the app file itself for it.`,
@@ -437,6 +442,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
   ru: {
     name: 'AndoGram',
     platform: 'для Telegram',
+    price: PRICE.andogram,
     tagline: 'Telegram, в котором всё под твоим контролем',
     lead: 'Клиент Telegram на основе AyuGram. Скрывает аккаунты под разными PIN-кодами, сохраняет то, что запрещено сохранять, хранит архив всех личных переписок и умеет многое, чего нет в официальном приложении.',
     version: '10.9.2', size: '96,5 МБ', android: '8.0+', updated: '27.10.2026',
@@ -474,6 +480,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
   uz: {
     name: 'AndoGram',
     platform: 'Telegram uchun',
+    price: PRICE.andogram,
     tagline: 'Hammasi sening nazoratingdagi Telegram',
     lead: 'AyuGram asosidagi Telegram mijozi. Akkauntlarni turli PIN-kodlar ortiga yashiradi, saqlash taqiqlangan narsalarni saqlaydi, barcha shaxsiy yozishmalar arxivini yuritadi va rasmiy ilovada yo‘q ko‘p narsani qila oladi.',
     version: '10.9.2', size: '96,5 MB', android: '8.0+', updated: '27.10.2026',
@@ -511,6 +518,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
   en: {
     name: 'AndoGram',
     platform: 'for Telegram',
+    price: PRICE.andogram,
     tagline: 'Telegram where you are in control',
     lead: 'A Telegram client built on AyuGram. It hides accounts behind different PINs, saves what you’re not allowed to save, keeps an archive of all your private chats and does plenty the official app can’t.',
     version: '10.9.2', size: '96.5 MB', android: '8.0+', updated: '27.10.2026',
@@ -551,6 +559,7 @@ const ANDUSTA: Record<Language, AppCopy> = {
   ru: {
     name: 'Andusta',
     platform: 'для Instagram',
+    price: PRICE.andusta,
     tagline: 'Второй Instagram — со своими возможностями',
     lead: 'Отдельное приложение Instagram, которое ставится рядом с обычным. Истории без отметки «просмотрено», одноразовые фото ещё раз, своя музыка, свои шрифты и другие мелочи, которых нет в оригинале.',
     version: '1.0.0', size: '370 МБ', android: '8.0+', updated: '27.10.2026',
@@ -586,6 +595,7 @@ const ANDUSTA: Record<Language, AppCopy> = {
   uz: {
     name: 'Andusta',
     platform: 'Instagram uchun',
+    price: PRICE.andusta,
     tagline: 'O‘z imkoniyatlariga ega ikkinchi Instagram',
     lead: 'Oddiy Instagram yonida o‘rnatiladigan alohida Instagram ilovasi. «Ko‘rildi» belgisisiz hikoyalar, bir martalik rasmlarni qayta ko‘rish, o‘z musiqang, o‘z shriftlaring va aslida yo‘q boshqa qulayliklar.',
     version: '1.0.0', size: '370 MB', android: '8.0+', updated: '27.10.2026',
@@ -621,6 +631,7 @@ const ANDUSTA: Record<Language, AppCopy> = {
   en: {
     name: 'Andusta',
     platform: 'for Instagram',
+    price: PRICE.andusta,
     tagline: 'A second Instagram with features of its own',
     lead: 'A separate Instagram app that installs next to the regular one. Stories without the “seen” mark, view-once photos again, your own music, your own fonts and other touches the original lacks.',
     version: '1.0.0', size: '370 MB', android: '8.0+', updated: '27.10.2026',
@@ -655,7 +666,8 @@ const ANDUSTA: Record<Language, AppCopy> = {
   },
 };
 
-/* Andeo — the video & music player (repo Bgnnrscrt/andeo). Not on sale yet: no buy button, «coming soon · 300 ★» (owner 10.11).
+/* Andeo — the video & music player (repo Bgnnrscrt/andeo). On sale since 01.12.2026 (owner: «Andeo уже готов к продаже») for 300 ★;
+ * until then it was «coming soon».
  * Claims follow the app's code (10.11.2026): see /root/Apps/andeo/CLAUDE.md. Size = the release APK (4 956 610 B). */
 const ANDEO: Record<Language, AppCopy> = {
   ru: {
@@ -663,7 +675,7 @@ const ANDEO: Record<Language, AppCopy> = {
     platform: 'видео и музыка',
     rival: 'Галерея',
     compareTitle: 'Сравнение с обычной галереей',
-    price: '300 ★',
+    price: PRICE.andeo,
     tagline: 'Плеер, который хранит твои секреты',
     lead: 'Видео- и музыкальный плеер для Android. Прячет файлы в зашифрованный Сейф под PIN-кодом, спасает удалённые видео и хранит их без срока, управляется жестами. Без аккаунтов и облаков — всё остаётся на твоём телефоне.',
     version: '1.0', size: '4,7 МБ', android: '7.0+', updated: '10.11.2026',
@@ -701,7 +713,7 @@ const ANDEO: Record<Language, AppCopy> = {
     platform: 'video va musiqa',
     rival: 'Galereya',
     compareTitle: 'Oddiy galereya bilan taqqoslash',
-    price: '300 ★',
+    price: PRICE.andeo,
     tagline: 'Sirlaringni saqlaydigan pleyer',
     lead: 'Android uchun video va musiqa pleyeri. Fayllarni PIN-kod ostidagi shifrlangan Seyfga yashiradi, o‘chirilgan videolarni qutqaradi va muddatsiz saqlaydi, imo-ishoralar bilan boshqariladi. Akkaunt va bulutlarsiz — hammasi telefoningda qoladi.',
     version: '1.0', size: '4,7 MB', android: '7.0+', updated: '10.11.2026',
@@ -739,7 +751,7 @@ const ANDEO: Record<Language, AppCopy> = {
     platform: 'video & music',
     rival: 'Gallery',
     compareTitle: 'Compared with the stock gallery',
-    price: '300 ★',
+    price: PRICE.andeo,
     tagline: 'A player that keeps your secrets',
     lead: 'A video and music player for Android. It hides files in an encrypted PIN-locked Vault, rescues deleted videos and keeps them with no time limit, and runs on gestures. No accounts, no clouds — everything stays on your phone.',
     version: '1.0', size: '4.7 MB', android: '7.0+', updated: '10.11.2026',
@@ -777,11 +789,15 @@ const ANDEO: Record<Language, AppCopy> = {
 export const APPS: Record<SiteAppId, Record<Language, AppCopy>> = { andogram: ANDOGRAM, andusta: ANDUSTA, andeo: ANDEO };
 
 /** Apps on sale (the access window → the bot: buy_<app>). */
-export const APP_IDS: AppId[] = ['andogram', 'andusta'];
+export const APP_IDS: AppId[] = ['andogram', 'andusta', 'andeo'];
 
 /** Every app on the site, in display order (cards, tabs, menu, footer). Those not in APP_IDS are «coming soon». */
 export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo'];
 
 export const isOnSale = (id: SiteAppId): id is AppId => (APP_IDS as SiteAppId[]).includes(id);
+
+/** The lowest price among the apps on sale («300 ★») — «от 300 ★» on the home page's buy bar. */
+export const lowestPrice = (lang: Language): string =>
+  APP_IDS.map((id) => APPS[id][lang].price).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))[0];
 
 export const BOT_URL = 'https://t.me/andouzbot';

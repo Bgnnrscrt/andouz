@@ -99,12 +99,12 @@ function Apps() {
                   </Link>
                   {isOnSale(id) ? (
                     <button type="button" className="btn btn--primary" onClick={() => openAccess(id)}>
-                      {t.apps.buy} · 1000 ★
+                      {t.apps.buy} · {a.price}
                     </button>
                   ) : (
                     <span className="btn btn--soon">
                       {t.apps.soonShort}
-                      {a.price && ` · ${a.price}`}
+                      {` · ${a.price}`}
                     </span>
                   )}
                 </div>

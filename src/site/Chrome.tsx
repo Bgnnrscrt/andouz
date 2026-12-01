@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowRight, Check, ChevronDown, Languages, Menu, Send } from 'lucide-react';
 import type { AppId, Language, SiteAppId } from '../types';
-import { APPS, BOT_URL, SITE_APP_IDS, isOnSale } from './copy';
+import { APPS, BOT_URL, SITE_APP_IDS, isOnSale, lowestPrice } from './copy';
 import { Link, useSite } from './context';
 import { AndoLogo, AppEmblem } from './icons';
 import { Sheet } from './Sheet';
@@ -321,12 +321,12 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 /**
- * Phones: a slim «Получить доступ · 1000 ★» bar at the bottom once the hero's own buttons
+ * Phones: a slim «Получить доступ · от 300 ★» bar at the bottom once the hero's own buttons
  * have scrolled away; it steps aside over the footer.
  */
-/** `app`: on an app page the bar opens the access window with that app chosen. */
+/** `app`: on an app page the bar shows that app's price and opens the access window with that app chosen. */
 export function StickyCta({ enabled, app }: { enabled: boolean; app?: AppId }) {
-  const { t, openAccess } = useSite();
+  const { t, lang, openAccess } = useSite();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -359,7 +359,7 @@ export function StickyCta({ enabled, app }: { enabled: boolean; app?: AppId }) {
     <div className={`sticky-cta${visible ? ' is-shown' : ''}`} aria-hidden={!visible}>
       <button type="button" className="btn btn--primary btn--block" tabIndex={visible ? 0 : -1} onClick={() => openAccess(app)}>
         <span>{t.sticky.text}</span>
-        <span className="sticky-price">{t.sticky.price}</span>
+        <span className="sticky-price">{app ? APPS[app][lang].price : t.sticky.from(lowestPrice(lang))}</span>
       </button>
     </div>
   );

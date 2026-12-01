@@ -18,7 +18,7 @@ import './sandbox.css';
  * Lines are typed with the brand in its colour, wherever it stands: AndoGram in
  * the ANDO green, Andusta in its pink (owner, 2026-11-03).
  */
-const BRAND: Record<AppId, string> = { andogram: 'AndoGram', andusta: 'Andusta' };
+const BRAND: Record<AppId, string> = { andogram: 'AndoGram', andusta: 'Andusta', andeo: 'Andeo' };
 
 /** The green hint: text, optional «next» button, an arrow towards the target. */
 export function HintBox({

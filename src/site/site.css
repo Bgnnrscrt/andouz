@@ -2461,3 +2461,13 @@ html[data-app='andusta'] .sticky-cta .btn--primary {
 html[data-app='andusta'] .sticky-cta .sticky-price {
   color: #c6f25a;
 }
+html[data-app='andeo'] .sticky-cta {
+  background: linear-gradient(180deg, rgba(246, 239, 229, 0), rgba(246, 239, 229, 0.96) 34%);
+}
+html[data-app='andeo'] .sticky-cta .btn--primary {
+  background: #1d120a;
+  color: #f8eedd;
+}
+html[data-app='andeo'] .sticky-cta .sticky-price {
+  color: #f4b04a;
+}

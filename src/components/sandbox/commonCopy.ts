@@ -53,7 +53,7 @@ const COMMON: Record<Language, CommonCopy> = {
   },
 };
 
-const APP_NAME: Record<AppId, string> = { andogram: 'AndoGram', andusta: 'Andusta' };
+const APP_NAME: Record<AppId, string> = { andogram: 'AndoGram', andusta: 'Andusta', andeo: 'Andeo' };
 
 /** The shared texts; for Andusta's sandboxes «Купить Andusta» and the back link to Andusta. */
 export const getCommonCopy = (lang: Language, app: AppId = 'andogram'): CommonCopy => {

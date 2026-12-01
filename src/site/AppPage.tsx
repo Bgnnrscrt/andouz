@@ -17,12 +17,12 @@ export function AppPage({ app }: { app: SiteAppId }) {
   const buy = (className: string) =>
     isOnSale(app) ? (
       <button type="button" className={className} onClick={() => openAccess(app)}>
-        {p.buy}
+        {p.buy} · {a.price}
       </button>
     ) : (
       <span className={`${className} btn--soon`}>
         {t.apps.soon}
-        {a.price && ` · ${a.price}`}
+        {` · ${a.price}`}
       </span>
     );
 

@@ -24,15 +24,58 @@
   text-align: center;
 }
 
-/* app choice */
+/* app choice: ONE button — the chosen app and «Проекты ▾», as in the top bar (owner 01.12) — that opens the list of
+   the apps right under it; a tap on an app chooses it and closes the list */
+.app-select {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.app-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--card);
+  text-align: left;
+}
+.app-select-btn[aria-expanded='true'] {
+  border-color: var(--green);
+}
+.app-select-btn:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+/* the word and the «v» are set like the top bar's «Проекты ▾» button */
+.app-select-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--brass);
+  font: 500 14px/1 var(--font-body);
+  letter-spacing: 0.03em;
+  color: var(--heading);
+}
+.app-select-btn[aria-expanded='true'] .drop-chev {
+  transform: rotate(180deg);
+}
 .app-picks {
   display: grid;
   gap: 6px;
   min-width: 0;
   border: 0;
+  animation: drop-in 0.18s var(--ease); /* keyframes: site.css */
 }
-.app-picks legend {
-  margin-bottom: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .app-picks {
+    animation: none;
+  }
 }
 .app-pick {
   position: relative;
@@ -40,7 +83,7 @@
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  padding: 10px 14px; /* three rows since 25.11 (Andeo): a little tighter, so the pay button stays on a phone's screen */
+  padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--card);
@@ -59,18 +102,18 @@
   outline: 2px solid var(--brass);
   outline-offset: 3px;
 }
-.app-pick .emblem {
+.app-select .emblem {
   border: 0;
   color: #f3ead6;
   background: var(--navy);
 }
-.app-pick .emblem--andusta {
+.app-select .emblem--andusta {
   background: var(--burgundy);
 }
-.app-pick .emblem--andeo {
+.app-select .emblem--andeo {
   background: var(--cognac);
 }
-/* an app that is not on sale yet (Andeo): on the list like on the home page, but it cannot be chosen —
+/* an app that is not on sale yet (none right now; Andeo until 01.12): on the list, but it cannot be chosen —
    a dashed frame and «Скоро» (.soon-tag, site.css) where the tick of the others is */
 .app-pick.is-soon {
   border-style: dashed;
@@ -80,9 +123,10 @@
 .app-pick.is-soon .app-pick-name {
   color: var(--ink-2);
 }
-/* the narrowest phones (320 px): tighter rows, so the Uzbek «video va musiqa» stays on one line next to «Tez orada» */
+/* the narrowest phones (320 px): tighter rows, so the Uzbek «Instagram uchun» / «video va musiqa» stay on one line */
 @media (max-width: 340px) {
-  .app-pick {
+  .app-pick,
+  .app-select-btn {
     gap: 10px;
     padding-inline: 10px;
   }
@@ -94,9 +138,12 @@
   justify-items: end;
   gap: 5px;
 }
+/* an app's price in the list (each app has its own) */
 .app-pick-price {
+  flex: none;
   font: 600 13px/1 var(--font-body);
   font-variant-numeric: lining-nums;
+  white-space: nowrap;
   color: var(--ink-2);
 }
 .app-pick-text {
