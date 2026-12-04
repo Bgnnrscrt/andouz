@@ -945,7 +945,7 @@ const ANDOVIZOR: Record<Language, AppCopy> = {
   },
   en: {
     name: 'AndoVizor',
-    platform: 'screen, camera & sound recorder',
+    platform: 'screen & camera recorder',
     price: '',
     tagline: 'Record the screen, cameras and sound — honestly',
     lead: 'Records the screen, the back or the front camera, the screen with a face bubble, a dictaphone and the phone’s own sound. Cameras and sound keep recording in the background, recordings live in a PIN vault. No ads, no subscriptions. In development.',
