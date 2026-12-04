@@ -5,7 +5,8 @@ import { APPS, SITE_APP_IDS, isOnSale } from './copy';
 import { Link, useSite } from './context';
 import { CompareList } from './Home';
 import { Icon } from './icons';
-import { MemberCard, SectionHead } from './parts';
+import { MemberCard, Price, SectionHead } from './parts';
+import { tieDash } from '../lib/text';
 import { homeHref } from './router';
 
 export function AppPage({ app }: { app: SiteAppId }) {
@@ -17,18 +18,19 @@ export function AppPage({ app }: { app: SiteAppId }) {
   const buy = (className: string) =>
     isOnSale(app) ? (
       <button type="button" className={className} onClick={() => openAccess(app)}>
-        {p.buy} · {a.price}
+        {p.buy} · <Price value={a.price} />
       </button>
     ) : (
       <span className={`${className} btn--soon`}>
         {t.apps.soon}
-        {` · ${a.price}`}
+        {' · '}
+        <Price value={a.price} />
       </span>
     );
 
   return (
     <>
-      <section className="app-hero" aria-labelledby="app-title">
+      <section className="app-hero" key={app} aria-labelledby="app-title">
         <div className="wrap">
           <Link to={homeHref} className="back-link">
             <ArrowLeft size={17} aria-hidden="true" />
@@ -115,7 +117,7 @@ export function AppPage({ app }: { app: SiteAppId }) {
                 </span>
                 <div>
                   <h3 className="more-title">
-                    {f.title}
+                    {tieDash(f.title)}
                     {f.test && <span className="tag">{p.test}</span>}
                   </h3>
                   <p>{f.text}</p>

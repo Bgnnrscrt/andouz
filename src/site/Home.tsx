@@ -6,7 +6,8 @@ import { APPS, SITE_APP_IDS, isOnSale } from './copy';
 import { Link, useSite } from './context';
 import { Icon } from './icons';
 import { Hero } from './Hero';
-import { MemberCard, SectionHead } from './parts';
+import { MemberCard, Price, SectionHead } from './parts';
+import { tieDash } from '../lib/text';
 import { appHref } from './router';
 
 const ROMAN = ['I', 'II', 'III', 'IV'];
@@ -24,7 +25,7 @@ function Highlights() {
               <span className="feat-icon">
                 <Icon name={it.icon} size={22} />
               </span>
-              <h3 className="feat-title">{it.title}</h3>
+              <h3 className="feat-title">{tieDash(it.title)}</h3>
               <p className="feat-text">{it.text}</p>
               <Link to={it.demo ? demoHref(it.demo) : appHref(it.app)} className="text-link">
                 {it.demo ? h.try : h.open}
@@ -99,12 +100,13 @@ function Apps() {
                   </Link>
                   {isOnSale(id) ? (
                     <button type="button" className="btn btn--primary" onClick={() => openAccess(id)}>
-                      {t.apps.buy} · {a.price}
+                      {t.apps.buy} · <Price value={a.price} />
                     </button>
                   ) : (
                     <span className="btn btn--soon">
                       {t.apps.soonShort}
-                      {` · ${a.price}`}
+                      {' · '}
+                      <Price value={a.price} />
                     </span>
                   )}
                 </div>
@@ -133,14 +135,14 @@ export function CompareList({ app }: { app: SiteAppId }) {
           <li key={r.topic} className="cmp-row">
             <span className="cmp-topic">{r.topic}</span>
             <span className="cmp-cell cmp-cell--off">
-              <span className="cmp-label">{official}</span>
+              <span className="cmp-label sr-only">{official}</span>
               <span className="cmp-val">
                 <X size={15} strokeWidth={2} aria-hidden="true" />
                 {r.official}
               </span>
             </span>
             <span className={`cmp-cell cmp-cell--ours${r.test ? ' is-test' : ''}`}>
-              <span className="cmp-label">{a.name}</span>
+              <span className="cmp-label sr-only">{a.name}</span>
               <span className="cmp-val">
                 <Check size={15} strokeWidth={2.2} aria-hidden="true" />
                 {r.ours}
@@ -187,7 +189,7 @@ function Compare() {
           ))}
         </div>
         <div id="cmp-panel" role="tabpanel" aria-labelledby={`cmp-tab-${which}`}>
-          <CompareList app={which} />
+          <CompareList key={which} app={which} />
         </div>
       </div>
     </section>
@@ -206,7 +208,7 @@ function Install() {
             <li key={step.title} className="step">
               <span className="step-num" aria-hidden="true">{ROMAN[i]}</span>
               <div>
-                <h3 className="step-title">{step.title}</h3>
+                <h3 className="step-title">{tieDash(step.title)}</h3>
                 <p>{step.text}</p>
               </div>
             </li>

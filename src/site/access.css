@@ -228,3 +228,31 @@
     color: var(--ink-2);
   }
 }
+
+/* ==========================================================================
+   «Дорогой» вид (lux.css, 03.12.2026) — правила окна доступа живут здесь: этот файл грузится
+   вместе с окном, позже lux.css, и иначе перебил бы их.
+   ========================================================================== */
+:where(.lux) .price { padding: 16px 0; border: 0; border-block: 1px solid var(--brass-line); border-radius: 0; background: none; }
+:where(.lux) :is(.access-hint, .access-text) { font-size: 15px; }
+:where(.lux) .app-field { -webkit-tap-highlight-color: transparent; transition: transform var(--dur-1) var(--ease-out), border-color var(--dur-2) ease, box-shadow var(--dur-2) ease; }
+:where(.lux) .app-field:active { transform: scale(0.98); }
+:where(.lux) .app-opt { -webkit-tap-highlight-color: transparent; }
+:where(.lux) .app-opt:not(:disabled):active { background: var(--green-soft); }
+:where(.lux) .promo-link { -webkit-tap-highlight-color: transparent; transition: opacity var(--dur-1) ease-out; }
+:where(.lux) .promo-link:active { opacity: 0.6; }
+:where(.lux) .app-menu.is-floating { transform-origin: 50% 0; animation: lux-drop-in var(--dur-2) var(--ease-out); }
+/* выбор приложения: список складывается в поле, цена и кнопка приходят снизу — видно причину и следствие */
+:where(.lux) .access-body.is-stepped .app-field { animation: fade-in var(--dur-2) var(--ease-out) backwards; }
+:where(.lux) .access-body.is-stepped > .price { --rise: 8px; animation: rise-in var(--dur-3) var(--ease-out) backwards; }
+:where(.lux) .access-body.is-stepped > .btn { --rise: 6px; animation: rise-in var(--dur-3) var(--ease-out) 40ms backwards; }
+:where(.lux) .access-body.is-stepped > :is(.access-hint, .qr-box) { animation: fade-in var(--dur-3) ease-out 80ms backwards; }
+/* сменили приложение — новая цена приходит заметно (300 ★ ↔ 1000 ★) */
+:where(.lux) .price-value.is-swapped { animation: price-in var(--dur-3) var(--ease-out) backwards; }
+@keyframes price-in { from { opacity: 0; filter: blur(2px); transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  :where(.lux) .app-menu.is-floating { animation: none; }
+  :where(.lux) .app-field { transition: border-color var(--dur-2) ease, box-shadow var(--dur-2) ease; }
+  :where(.lux) .app-field:active { transform: none; opacity: 0.85; }
+  :where(.lux) :is(.access-body.is-stepped .app-field, .access-body.is-stepped > .price, .access-body.is-stepped > .btn, .access-body.is-stepped > .access-hint, .access-body.is-stepped > .qr-box, .price-value.is-swapped) { animation: fade-in var(--dur-2) ease backwards; }
+}

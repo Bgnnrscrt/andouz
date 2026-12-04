@@ -4,6 +4,7 @@ import type { AppId, Language, SiteAppId } from '../types';
 import { APPS, BOT_URL, SITE_APP_IDS, isOnSale, lowestPrice } from './copy';
 import { Link, useSite } from './context';
 import { AndoLogo, AppEmblem } from './icons';
+import { Price } from './parts';
 import { Sheet } from './Sheet';
 import { appHref, homeHref, sectionHref } from './router';
 
@@ -302,7 +303,7 @@ export function MenuSheet({ open, onClose }: { open: boolean; onClose: () => voi
       <div className="menu-foot">
         <button
           type="button"
-          className="btn btn--brass btn--block"
+          className="btn btn--brass btn--block btn--leather"
           onClick={() => {
             onClose();
             openAccess();
@@ -357,9 +358,9 @@ export function StickyCta({ enabled, app }: { enabled: boolean; app?: AppId }) {
   const visible = enabled && show;
   return (
     <div className={`sticky-cta${visible ? ' is-shown' : ''}`} aria-hidden={!visible}>
-      <button type="button" className="btn btn--primary btn--block" tabIndex={visible ? 0 : -1} onClick={() => openAccess(app)}>
+      <button type="button" className={`btn btn--primary btn--block${app ? '' : ' btn--leather'}`} tabIndex={visible ? 0 : -1} onClick={() => openAccess(app)}>
         <span>{t.sticky.text}</span>
-        <span className="sticky-price">{app ? APPS[app][lang].price : t.sticky.from(lowestPrice(lang))}</span>
+        <span className="sticky-price"><Price value={app ? APPS[app][lang].price : t.sticky.from(lowestPrice(lang))} /></span>
       </button>
     </div>
   );

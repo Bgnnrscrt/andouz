@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, ChevronDown, ExternalLink, Star, Ticket } from 'lucide-react';
 import type { AppId, Language } from '../types';
 import { APPS, BOT_URL, COPY, SITE_APP_IDS, isOnSale } from './copy';
 import { AppEmblem } from './icons';
+import { Price } from './parts';
 import { Sheet } from './Sheet';
 import './access.css';
 
@@ -102,7 +103,7 @@ function AppMenu({
               <span className="app-pick-platform">{app.platform}</span>
             </span>
             {!sale && <span className="soon-tag">{t.apps.soonShort}</span>}
-            <span className="app-opt-price">{app.price}</span>
+            <span className="app-opt-price"><Price value={app.price} /></span>
             <span className="app-opt-check" aria-hidden="true">
               {on && <Check size={18} strokeWidth={2.4} />}
             </span>
@@ -118,9 +119,14 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp?: AppId 
   const a = t.access;
   // Nothing is chosen until the visitor picks — unless the window was opened for a certain app.
   const [selected, setSelected] = useState<AppId | null>(initialApp ?? null);
+  // «дорогой» вид: список сложился в поле в этом окне — новые части приходят; приложение сменили — новая цена приходит
+  const [stepped, setStepped] = useState(false);
+  const [swapped, setSwapped] = useState(false);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  // «дорогой» вид, телефон: окно стоит на нижнем краю и растёт вверх при выборе — запоминаем, где был его верх (FLIP)
+  const flipFrom = useRef<number | null>(null);
   const info = selected ? APPS[selected][lang] : null;
   const buyUrl = selected ? `${BOT_URL}?start=buy_${selected}` : '';
 
@@ -139,11 +145,30 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp?: AppId 
     btnRef.current?.focus({ preventScroll: true });
   };
   const pick = (id: AppId) => {
+    if (!selected) {
+      setStepped(true);
+      const panel = rootRef.current?.closest<HTMLElement>('.sheet-panel');
+      if (panel && window.innerWidth < 700 && document.documentElement.classList.contains('lux') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        flipFrom.current = panel.getBoundingClientRect().top;
+      }
+    }
+    else if (id !== selected) setSwapped(true);
     setSelected(id);
     setOpen(false);
     // the button appears / changes with the choice: give it the focus on the next frame
     requestAnimationFrame(() => btnRef.current?.focus({ preventScroll: true }));
   };
+  // до отрисовки: верхний край окна плавно поднимается с прежнего места, а не прыгает (260 мс, кривая шторки)
+  useLayoutEffect(() => {
+    const from = flipFrom.current;
+    flipFrom.current = null;
+    const panel = rootRef.current?.closest<HTMLElement>('.sheet-panel');
+    if (from === null || !panel || panel.getAnimations().length > 0) return; // ещё выезжает — не мешаем
+    const d = from - panel.getBoundingClientRect().top;
+    if (d > 1) {
+      panel.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+    }
+  }, [selected]);
   const trigger = {
     ref: btnRef,
     type: 'button' as const,
@@ -163,7 +188,7 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp?: AppId 
   };
 
   return (
-    <div className="access-body">
+    <div className={`access-body${stepped ? ' is-stepped' : ''}`}>
       <h2 id="access-title" className="access-title">
         {a.title}
       </h2>
@@ -196,11 +221,13 @@ function AccessPanel({ lang, initialApp }: { lang: Language; initialApp?: AppId 
       {info && (
         <>
           <div className="price">
-            <span className="price-value">{info.price}</span>
+            <span key={info.price} className={`price-value${swapped ? ' is-swapped' : ''}`}>
+              <Price value={info.price} />
+            </span>
             <span className="price-note">{a.priceNote}</span>
           </div>
 
-          <a className="btn btn--brass btn--block btn--lg" href={buyUrl} target="_blank" rel="noopener noreferrer" data-autofocus>
+          <a className="btn btn--brass btn--block btn--lg btn--leather" href={buyUrl} target="_blank" rel="noopener noreferrer" data-autofocus>
             <Star size={18} fill="currentColor" aria-hidden="true" />
             {a.pay}
             <ExternalLink size={16} aria-hidden="true" />

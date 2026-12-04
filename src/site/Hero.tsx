@@ -174,7 +174,7 @@ export function Hero() {
         <div className="hero-rest">
           <p className="hero-lead">{h.lead.split(BRANDS).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
           <div className="hero-actions">
-            <button type="button" className="btn btn--primary btn--lg" onClick={() => openAccess()}>
+            <button type="button" className="btn btn--primary btn--lg btn--leather" onClick={() => openAccess()}>
               {h.cta}
             </button>
             <Link to={sectionHref('demos')} className="btn btn--outline btn--lg">
