@@ -40,6 +40,10 @@
   --navy: #23395d;
   --burgundy: #7a2c3a;
   --cognac: #6f421b;
+  /* three more apps (04.12.2026): AndoLoad — deep teal, AndoVizor — charcoal with the red recording dot, AndoNFC — indigo */
+  --teal: #0f4c4a;
+  --charcoal: #2b2725;
+  --indigo: #2b2760;
   --leather: #183a2c;
   --leather-ink: #eee6d4;
   --leather-ink-2: #c7bda5;
@@ -489,6 +493,35 @@ img.emoji {
 }
 .proj-list .emblem--andeo {
   background: var(--cognac);
+}
+.proj-list .emblem--andoload {
+  background: var(--teal);
+}
+.proj-list .emblem--andovizor {
+  background: var(--charcoal);
+  color: #ff8a80;
+}
+.proj-list .emblem--andonfc {
+  background: var(--indigo);
+}
+/* the last row of «Проекты ▾»: the link to the whole apps list (owner 04.12 — dozens of apps later) */
+.proj-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 14px 8px 12px;
+  border-top: 1px solid var(--line);
+  font: 500 15px/1.2 var(--font-body);
+  color: var(--green);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .proj-all:hover {
+    background: var(--green-soft);
+  }
 }
 /* «Скоро» next to an app that is not on sale yet: lists of projects, the access window */
 .soon-tag {
@@ -1102,6 +1135,21 @@ img.emoji {
   background: var(--cognac);
   box-shadow: 0 24px 40px -24px rgba(48, 26, 8, 0.7), 0 2px 4px rgba(0, 0, 0, 0.08);
 }
+.mcard--andoload {
+  background: var(--teal);
+  box-shadow: 0 24px 40px -24px rgba(6, 34, 33, 0.7), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.mcard--andovizor {
+  background: var(--charcoal);
+  box-shadow: 0 24px 40px -24px rgba(20, 16, 15, 0.75), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.mcard--andovizor .emblem {
+  color: #ff7a70; /* the recording dot is red, like its launcher icon */
+}
+.mcard--andonfc {
+  background: var(--indigo);
+  box-shadow: 0 24px 40px -24px rgba(18, 15, 48, 0.7), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
 .mcard::before {
   content: '';
   position: absolute;
@@ -1486,6 +1534,236 @@ img.emoji {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+  }
+}
+
+/* ---------- apps list (owner 04.12.2026: «список приложений, в котором пользователь выбирает, о каком приложении он хочет
+   узнать») — a row of names like book tabs (scrolls sideways on a phone), the chosen app below. Home.tsx → Apps ---------- */
+.appx-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--ink-3);
+}
+.appx-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: 500 16px/1.2 var(--font-body);
+  color: var(--ink);
+  outline: none;
+}
+.appx-search:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+.appx-row {
+  margin: 0 -20px 28px;
+  padding: 0 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 20px; /* snapping keeps the first name clear of the edge */
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 30px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 30px), transparent 100%);
+}
+.appx-row::-webkit-scrollbar {
+  display: none;
+}
+.appx-tabs {
+  display: flex;
+  gap: clamp(22px, 6.5vw, 40px);
+  width: max-content;
+  padding-right: 24px;
+}
+.appx-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 58px;
+  padding: 8px 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: inset 0 -2px 0 transparent;
+  cursor: pointer;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.2s ease, opacity 0.16s ease-out;
+}
+.appx-tab-name {
+  font: 600 22px/1 var(--font-display);
+  white-space: nowrap;
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+.appx-tab-sub {
+  font: 500 13px/1.2 var(--font-body);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+.appx-tab--sale .appx-tab-sub {
+  color: var(--green);
+  font-variant-numeric: lining-nums;
+}
+.appx-tab.is-on {
+  box-shadow: inset 0 -2px 0 var(--brass-ink);
+}
+.appx-tab.is-on .appx-tab-name {
+  color: var(--heading);
+}
+.appx-tab:active {
+  opacity: 0.6;
+}
+.appx-tab:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .appx-tab:hover .appx-tab-name {
+    color: var(--heading);
+  }
+}
+.appx-empty {
+  margin: 0;
+  padding: 16px 0;
+  color: var(--ink-3);
+}
+.appx-panel {
+  --rise: 6px;
+  animation: rise-in var(--dur-3, 0.26s) var(--ease-out) backwards;
+}
+.appx-top {
+  display: grid;
+  gap: 26px;
+}
+.appx-card {
+  max-width: 380px;
+}
+.appx-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  font: italic 600 19px/1.2 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: var(--brass-ink);
+}
+.appx-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.appx-status--sale {
+  color: var(--green);
+}
+.appx-status--plan {
+  color: var(--ink-3);
+}
+.appx-status--plan .appx-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.appx-tagline {
+  margin: 0 0 12px;
+  font: 600 clamp(1.65rem, 6.6vw, 2.15rem)/1.14 var(--font-display);
+  color: var(--heading);
+  text-wrap: balance;
+}
+.appx-lead {
+  max-width: 40em;
+  margin: 0 0 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.appx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.appx-actions .btn {
+  flex: 1 1 220px;
+}
+.appx-main {
+  margin-top: 38px;
+}
+.appx-h {
+  margin: 0 0 10px;
+  font: italic 600 19px/1.2 var(--font-display);
+  color: var(--brass-ink);
+}
+.appx-points {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--brass-line);
+}
+.appx-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.appx-points svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--brass-ink);
+}
+.appx-compare {
+  margin-top: 42px;
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+@media (min-width: 760px) {
+  .appx-points {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+}
+@media (min-width: 900px) {
+  .appx-row {
+    margin: 0 0 34px;
+    padding: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .appx-top {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 52px;
+    align-items: start;
+  }
+  .appx-actions .btn {
+    flex: 0 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .appx-panel {
+    animation: fade-in 0.2s ease backwards;
+  }
+  .appx-tab,
+  .appx-tab-name {
+    transition: none;
   }
 }
 
@@ -2041,6 +2319,15 @@ img.emoji {
   color: var(--leather-ink);
   text-decoration: none;
 }
+.menu-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font: 500 16px/1.2 var(--font-body);
+  color: var(--brass-light);
+  text-decoration: none;
+}
 .menu-project .emblem {
   grid-area: 1 / 1 / 3 / 2;
 }
@@ -2052,6 +2339,10 @@ img.emoji {
 }
 .menu-project .soon-tag {
   grid-area: 1 / 3;
+  /* a long status (uz «Ishlab chiqilmoqda») folds onto two lines instead of pushing the menu wider than a 320 px phone */
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.1;
 }
 .menu-project .proj-platform {
   grid-area: 2 / 2 / 3 / -1;
@@ -2299,6 +2590,96 @@ main[data-app='andeo'] {
   --hero-line: rgba(255, 226, 180, 0.16);
   --hero-cell: rgba(255, 255, 255, 0.045);
 }
+main[data-app='andoload'] {
+  --paper: #eef5f3;
+  --paper-2: #e2ede9;
+  --card: #f8fcfb;
+  --card-2: #eef6f3;
+  --line: #cfe0da;
+  --line-soft: #e1ece8;
+  --line-strong: #9fc0b6;
+  --ink: #10282a;
+  --ink-2: #3d5a5b;
+  --ink-3: #536f70;
+  --heading: #0b2123;
+  --green: #136b62;
+  --green-deep: #0d564f;
+  --green-soft: rgba(19, 107, 98, 0.08);
+  --green-line: rgba(19, 107, 98, 0.32);
+  --brass: #1f8f80;
+  --brass-ink: #136b62;
+  --brass-light: #6ee0c8;
+  --brass-line: rgba(31, 143, 128, 0.42);
+  --hero-bg: #0a2224;
+  --hero-bg-2: #0f3a3a;
+  --hero-glow: rgba(110, 224, 200, 0.18);
+  --hero-ink: #ecf7f4;
+  --hero-ink-2: #b3d3cc;
+  --hero-accent: #6ee0c8;
+  --hero-accent-ink: #062320;
+  --hero-line: rgba(190, 240, 228, 0.16);
+  --hero-cell: rgba(255, 255, 255, 0.045);
+}
+main[data-app='andovizor'] {
+  --paper: #f4f1f0;
+  --paper-2: #e9e4e2;
+  --card: #fbf9f8;
+  --card-2: #f2eeec;
+  --line: #ded6d3;
+  --line-soft: #ebe5e3;
+  --line-strong: #bcaeaa;
+  --ink: #1f1a19;
+  --ink-2: #4f4644;
+  --ink-3: #655c59;
+  --heading: #171211;
+  --green: #b3302a;
+  --green-deep: #93251f;
+  --green-soft: rgba(179, 48, 42, 0.08);
+  --green-line: rgba(179, 48, 42, 0.32);
+  --brass: #c8322d;
+  --brass-ink: #a3291f;
+  --brass-light: #ff7a70;
+  --brass-line: rgba(200, 50, 45, 0.42);
+  --hero-bg: #121010;
+  --hero-bg-2: #241b1a;
+  --hero-glow: rgba(255, 122, 112, 0.15);
+  --hero-ink: #f6f1ef;
+  --hero-ink-2: #cdbfbb;
+  --hero-accent: #ff7a70;
+  --hero-accent-ink: #2a0705;
+  --hero-line: rgba(255, 210, 204, 0.14);
+  --hero-cell: rgba(255, 255, 255, 0.04);
+}
+main[data-app='andonfc'] {
+  --paper: #f1f0f8;
+  --paper-2: #e6e4f2;
+  --card: #faf9fd;
+  --card-2: #f0eef8;
+  --line: #d9d5ea;
+  --line-soft: #e7e4f2;
+  --line-strong: #aaa3cf;
+  --ink: #1c1a33;
+  --ink-2: #48456a;
+  --ink-3: #5e5b80;
+  --heading: #15132b;
+  --green: #4b3fa8;
+  --green-deep: #3c3290;
+  --green-soft: rgba(75, 63, 168, 0.08);
+  --green-line: rgba(75, 63, 168, 0.32);
+  --brass: #6455d6;
+  --brass-ink: #4b3fa8;
+  --brass-light: #c4b5fd;
+  --brass-line: rgba(100, 85, 214, 0.42);
+  --hero-bg: #110f26;
+  --hero-bg-2: #1f1b45;
+  --hero-glow: rgba(196, 181, 253, 0.18);
+  --hero-ink: #f1effc;
+  --hero-ink-2: #c3bde6;
+  --hero-accent: #c4b5fd;
+  --hero-accent-ink: #17113a;
+  --hero-line: rgba(214, 206, 255, 0.16);
+  --hero-cell: rgba(255, 255, 255, 0.045);
+}
 main[data-app] ::selection {
   background: var(--brass-line);
 }
@@ -2407,6 +2788,35 @@ main[data-app='andeo'] .app-hero::before {
     conic-gradient(from 198deg at 100% 0%, transparent 0deg, rgba(244, 176, 74, 0.16) 16deg, rgba(244, 176, 74, 0.05) 30deg, transparent 44deg);
 }
 
+/* AndoLoad: arrows coming down into trays — the download, as a quiet wallpaper */
+main[data-app='andoload'] .app-hero::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' fill='none' stroke='%236ee0c8' stroke-opacity='.12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 30v40M36 56l14 14 14-14'/%3E%3Cpath d='M30 82h40'/%3E%3Cpath d='M150 112v40M136 138l14 14 14-14'/%3E%3Cpath d='M130 164h40'/%3E%3Ccircle cx='150' cy='46' r='3'/%3E%3Ccircle cx='48' cy='150' r='3'/%3E%3C/svg%3E")
+    0 0 / 200px 200px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+
+/* AndoVizor: the four corners of a viewfinder and the red recording dot in the top corner */
+main[data-app='andovizor'] .app-hero::before {
+  background:
+    radial-gradient(circle at calc(100% - 30px) 30px, rgba(255, 122, 112, 0.85) 0 5px, transparent 6px),
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) 14px 14px / 34px 2px no-repeat,
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) 14px 14px / 2px 34px no-repeat,
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) calc(100% - 14px) calc(100% - 14px) / 34px 2px no-repeat,
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) calc(100% - 14px) calc(100% - 14px) / 2px 34px no-repeat,
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) 14px calc(100% - 14px) / 34px 2px no-repeat,
+    linear-gradient(rgba(246, 241, 239, 0.22), rgba(246, 241, 239, 0.22)) 14px calc(100% - 14px) / 2px 34px no-repeat,
+    radial-gradient(90% 70% at 100% 0%, rgba(255, 122, 112, 0.08), transparent 60%);
+}
+
+/* AndoNFC: waves going out from a corner, like the NFC field around a tag */
+main[data-app='andonfc'] .app-hero::before {
+  background:
+    radial-gradient(circle at calc(100% + 20px) calc(100% + 20px), transparent 0 90px, rgba(196, 181, 253, 0.22) 91px 93px, transparent 94px 130px,
+      rgba(196, 181, 253, 0.16) 131px 133px, transparent 134px 170px, rgba(196, 181, 253, 0.11) 171px 173px, transparent 174px 210px,
+      rgba(196, 181, 253, 0.07) 211px 213px, transparent 214px);
+}
+
 /* the closing band and the footer follow the room */
 main[data-app] .cta-band {
   background:
@@ -2438,6 +2848,24 @@ html[data-app='andeo'] .footer {
   --leather-ink: #f3e7d4;
   --leather-ink-2: #cfb994;
   --brass-light: #f4b04a;
+}
+html[data-app='andoload'] .footer {
+  --leather: #071a1b;
+  --leather-ink: #e6f3f0;
+  --leather-ink-2: #a9cbc3;
+  --brass-light: #6ee0c8;
+}
+html[data-app='andovizor'] .footer {
+  --leather: #0f0b0b;
+  --leather-ink: #f2ecea;
+  --leather-ink-2: #c4b5b1;
+  --brass-light: #ff7a70;
+}
+html[data-app='andonfc'] .footer {
+  --leather: #0c0a1d;
+  --leather-ink: #ece9fb;
+  --leather-ink-2: #bab4de;
+  --brass-light: #c4b5fd;
 }
 
 /* the phone buy bar on an app page: the room's dark colour, the price in its accent */

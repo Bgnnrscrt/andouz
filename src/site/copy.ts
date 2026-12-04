@@ -10,7 +10,11 @@ import type { DemoId } from '../components/sandbox/demos';
 export type IconName =
   | 'key' | 'download' | 'archive' | 'ghost' | 'eye' | 'sparkles' | 'mic' | 'pin' | 'note' | 'sort'
   | 'history' | 'music' | 'camera' | 'type' | 'image' | 'layout' | 'shield' | 'user-minus' | 'trash' | 'scan'
-  | 'lock' | 'restore' | 'hand' | 'fast' | 'expand' | 'audio' | 'scissors' | 'playlist' | 'folder';
+  | 'lock' | 'restore' | 'hand' | 'fast' | 'expand' | 'audio' | 'scissors' | 'playlist' | 'folder'
+  | 'globe' | 'sliders' | 'moon' | 'door' | 'monitor' | 'video' | 'activity' | 'nfc' | 'contact' | 'zap' | 'binary';
+
+/** Where an app is: on sale (buy in the bot), in development (test builds), planned (not built yet). */
+export type AppStatus = 'sale' | 'dev' | 'plan';
 
 export interface Feature {
   id: string;
@@ -71,7 +75,13 @@ export interface SiteCopy {
   demos: { kicker: string; title: string; lead: string; start: string; items: { id: DemoId; title: string; text: string; time: string }[] };
   /** `buy` goes with the app's own price («Купить · 300 ★»). `soon` / `soonShort` (+ the price) — instead of the buy button of
    *  an app that is not on sale yet (not in APP_IDS; none right now). */
-  apps: { kicker: string; title: string; details: string; buy: string; soon: string; soonShort: string; tests: string };
+  /** The apps list (owner 04.12: «нужен список приложений, в котором пользователь выбирает, о каком приложении он хочет узнать»):
+   *  `status` — what a not-for-sale app shows instead of its price; `main` — the heading of its five points; `all` — the
+   *  link to the list from «Проекты ▾»; `search` / `empty` — the search field that appears when there are many apps. */
+  apps: {
+    kicker: string; title: string; lead: string; details: string; buy: string; soon: string; soonShort: string; tests: string;
+    status: Record<AppStatus, string>; main: string; all: string; search: string; empty: string;
+  };
   compare: { kicker: string; title: string; official: string; ours: string; test: string };
   install: { kicker: string; title: string; steps: { title: string; text: string }[]; note: string; cta: string };
   faq: { kicker: string; title: string; items: { q: string; a: string }[] };
@@ -141,7 +151,12 @@ const RU: SiteCopy = {
       { id: 'ar_masks', title: 'Маски в кружках', text: 'Маска садится на лицо и двигается вместе с ним.', time: '≈ 50 с' },
     ],
   },
-  apps: { kicker: 'Приложения', title: 'Выбери своё', details: 'Подробнее', buy: 'Купить', soon: 'Скоро в продаже', soonShort: 'Скоро', tests: 'В тесте' },
+  apps: {
+    kicker: 'Приложения', title: 'Выбери своё', lead: 'Выбери приложение — покажем, что оно умеет, сколько стоит и чем лучше обычного.',
+    details: 'Подробнее', buy: 'Купить', soon: 'Скоро в продаже', soonShort: 'Скоро', tests: 'В тесте',
+    status: { sale: 'В продаже', dev: 'В разработке', plan: 'В планах' }, main: 'Главное', all: 'Все приложения',
+    search: 'Найти приложение', empty: 'Ничего не нашлось',
+  },
   compare: { kicker: 'Сравнение', title: 'Обычное приложение и наше', official: 'Обычное', ours: 'Наше', test: 'тест' },
   install: {
     kicker: 'Как получить',
@@ -255,7 +270,12 @@ const UZ: SiteCopy = {
       { id: 'ar_masks', title: 'Doirachalarda niqoblar', text: 'Niqob yuzga o‘tiradi va u bilan birga harakatlanadi.', time: '≈ 50 s' },
     ],
   },
-  apps: { kicker: 'Ilovalar', title: 'O‘zingnikini tanla', details: 'Batafsil', buy: 'Sotib olish', soon: 'Tez orada sotuvda', soonShort: 'Tez orada', tests: 'Sinovda' },
+  apps: {
+    kicker: 'Ilovalar', title: 'O‘zingnikini tanla', lead: 'Ilovani tanla — nima qila olishi, narxi va oddiysidan nimasi yaxshiroq ekanini ko‘rsatamiz.',
+    details: 'Batafsil', buy: 'Sotib olish', soon: 'Tez orada sotuvda', soonShort: 'Tez orada', tests: 'Sinovda',
+    status: { sale: 'Sotuvda', dev: 'Ishlab chiqilmoqda', plan: 'Rejada' }, main: 'Asosiysi', all: 'Barcha ilovalar',
+    search: 'Ilova qidirish', empty: 'Hech narsa topilmadi',
+  },
   compare: { kicker: 'Taqqoslash', title: 'Oddiy ilova va bizniki', official: 'Oddiy', ours: 'Bizniki', test: 'sinov' },
   install: {
     kicker: 'Qanday olish',
@@ -369,7 +389,12 @@ const EN: SiteCopy = {
       { id: 'ar_masks', title: 'Masks in video messages', text: 'The mask sits on the face and moves with it.', time: '≈ 50 s' },
     ],
   },
-  apps: { kicker: 'Apps', title: 'Pick yours', details: 'Details', buy: 'Buy', soon: 'Coming soon', soonShort: 'Soon', tests: 'In testing' },
+  apps: {
+    kicker: 'Apps', title: 'Pick yours', lead: 'Pick an app — we’ll show what it does, what it costs and how it beats the ordinary one.',
+    details: 'Details', buy: 'Buy', soon: 'Coming soon', soonShort: 'Soon', tests: 'In testing',
+    status: { sale: 'On sale', dev: 'In development', plan: 'Planned' }, main: 'Highlights', all: 'All apps',
+    search: 'Find an app', empty: 'Nothing found',
+  },
   compare: { kicker: 'Comparison', title: 'The regular app and ours', official: 'Regular', ours: 'Ours', test: 'beta' },
   install: {
     kicker: 'How to get it',
@@ -789,13 +814,238 @@ const ANDEO: Record<Language, AppCopy> = {
   },
 };
 
-export const APPS: Record<SiteAppId, Record<Language, AppCopy>> = { andogram: ANDOGRAM, andusta: ANDUSTA, andeo: ANDEO };
+/* AndoLoad — video & sound from the web (/root/Apps/andoload, branch feat/app). In development: test builds on the owner's
+ * phone (0.5.x, 03–04.12.2026). Claims follow the code and the phone checks: built-in browser with a download button,
+ * «Поделиться → AndoLoad» (ACTION_SEND), quality list 360p…2160p with sizes or sound only, queue (two at once) that goes on
+ * with the screen off, ad blocking in the browser, opening sites blocked in the visitor's network (owner 21.11), whole-screen
+ * video, the download engine updates itself. minSdk 24 → Android 7.0+. Not on sale → no price. */
+const ANDOLOAD: Record<Language, AppCopy> = {
+  ru: {
+    name: 'AndoLoad',
+    platform: 'видео и звук из интернета',
+    price: '',
+    tagline: 'Скачивай видео и звук прямо с сайтов',
+    lead: 'Встроенный браузер с кнопкой загрузки: открыл ролик — сохранил в нужном качестве или только звук. Всё скачивается на самом телефоне, без чужих серверов и без рекламы. Приложение в разработке: тестовые сборки уже работают на телефоне.',
+    version: '0.6 · тест', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['Браузер с кнопкой «Скачать»', 'Любое качество или только звук', 'Качает в фоне, даже с погашенным экраном', 'Без рекламы — и прячет её на сайтах', 'Открывает сайты, закрытые в твоей сети'],
+    top: [
+      { id: 'browser', icon: 'globe', title: 'Браузер с кнопкой загрузки', text: 'Открой YouTube, TikTok или любой сайт прямо в AndoLoad. Нашёл видео — нажми «Скачать». Ссылку из другого приложения можно отправить через «Поделиться → AndoLoad».' },
+      { id: 'quality', icon: 'sliders', title: 'Качество на выбор', text: 'Список от 360p до 4K с размером каждого файла — или только звук. Что скачать, решаешь ты.' },
+      { id: 'background', icon: 'moon', title: 'Загрузки в фоне', text: 'Очередь: два файла качаются сразу, остальные ждут. Сверни приложение или погаси экран — загрузка продолжится.' },
+      { id: 'adblock', icon: 'shield', title: 'Без рекламы', text: 'В самом AndoLoad рекламы нет, а на сайтах её прячет встроенная защита.' },
+      { id: 'unblock', icon: 'door', title: 'Открывает закрытые сайты', text: 'Если сайт не открывается в твоей сети, AndoLoad сам пробует обходные пути — без отдельного VPN.' },
+    ],
+    more: [
+      { id: 'fullscreen', icon: 'expand', title: 'Видео на весь экран', text: 'Ролик во встроенном браузере разворачивается на весь экран и сам поворачивается по форме видео.' },
+      { id: 'engine', icon: 'restore', title: 'Движок обновляется сам', text: 'Сайты часто меняются — движок загрузки обновляется без новой версии приложения.' },
+      { id: 'tabs', icon: 'hand', title: 'Вкладки и долгое нажатие', text: 'Несколько сайтов во вкладках, как в обычном браузере. Задержи палец на видео или ссылке — «Скачать видео», «Новая вкладка» или «В список желаний», не уходя со страницы.' },
+    ],
+    compare: [],
+    changelog: { version: '0.6', date: '04.12.2026', items: ['Вкладки, как в обычном браузере', 'Меню по долгому нажатию: «Скачать видео» прямо со страницы', 'Список желаний — ролики на потом', 'Кнопку загрузки можно передвинуть пальцем', 'Видео на весь экран, реклама на сайтах спрятана, загрузки быстрее'] },
+  },
+  uz: {
+    name: 'AndoLoad',
+    platform: 'internetdan video va ovoz',
+    price: '',
+    tagline: 'Video va ovozni to‘g‘ridan-to‘g‘ri saytlardan yukla',
+    lead: 'Yuklab olish tugmali ichki brauzer: rolikni ochding — kerakli sifatda yoki faqat ovozini saqlading. Hammasi telefonning o‘zida yuklanadi, begona serverlarsiz va reklamasiz. Ilova ishlab chiqilmoqda: sinov versiyalari telefonda ishlayapti.',
+    version: '0.6 · sinov', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['«Yuklab olish» tugmali brauzer', 'Istalgan sifat yoki faqat ovoz', 'Fonda, hatto ekran o‘chiq bo‘lsa ham yuklaydi', 'Reklamasiz — saytlardagisini ham yashiradi', 'Tarmog‘ingda yopiq saytlarni ochadi'],
+    top: [
+      { id: 'browser', icon: 'globe', title: 'Yuklab olish tugmali brauzer', text: 'YouTube, TikTok yoki istalgan saytni to‘g‘ridan-to‘g‘ri AndoLoad’da och. Video topding — «Yuklab olish»ni bos. Boshqa ilovadagi havolani «Ulashish → AndoLoad» orqali yuborish mumkin.' },
+      { id: 'quality', icon: 'sliders', title: 'Sifatni o‘zing tanla', text: '360p dan 4K gacha ro‘yxat, har bir faylning hajmi bilan — yoki faqat ovoz. Nimani yuklashni o‘zing hal qilasan.' },
+      { id: 'background', icon: 'moon', title: 'Fonda yuklash', text: 'Navbat: ikki fayl birdaniga yuklanadi, qolganlari kutadi. Ilovani yig‘ yoki ekranni o‘chir — yuklash davom etadi.' },
+      { id: 'adblock', icon: 'shield', title: 'Reklamasiz', text: 'AndoLoad’ning o‘zida reklama yo‘q, saytlardagi reklamani esa ichki himoya yashiradi.' },
+      { id: 'unblock', icon: 'door', title: 'Yopiq saytlarni ochadi', text: 'Sayt tarmog‘ingda ochilmasa, AndoLoad o‘zi aylanma yo‘llarni sinab ko‘radi — alohida VPN’siz.' },
+    ],
+    more: [
+      { id: 'fullscreen', icon: 'expand', title: 'Video butun ekranga', text: 'Ichki brauzerdagi rolik butun ekranga yoyiladi va video shakliga qarab o‘zi buriladi.' },
+      { id: 'engine', icon: 'restore', title: 'Dvigatel o‘zi yangilanadi', text: 'Saytlar tez-tez o‘zgaradi — yuklash dvigateli ilovaning yangi versiyasisiz yangilanadi.' },
+      { id: 'tabs', icon: 'hand', title: 'Varaqlar va uzoq bosish', text: 'Oddiy brauzerdagidek bir nechta sayt varaqlarda. Video yoki havolani bosib turing — «Videoni yuklab olish», «Yangi varaq» yoki «Istaklar ro‘yxatiga», sahifadan chiqmasdan.' },
+    ],
+    compare: [],
+    changelog: { version: '0.6', date: '04.12.2026', items: ['Oddiy brauzerdagidek varaqlar', 'Uzoq bosish menyusi: «Videoni yuklab olish» to‘g‘ridan-to‘g‘ri sahifadan', 'Istaklar ro‘yxati — keyinroq ko‘rish uchun', 'Yuklash tugmasini barmoq bilan surish mumkin', 'Video butun ekranga, saytlardagi reklama yashirildi, yuklash tezroq'] },
+  },
+  en: {
+    name: 'AndoLoad',
+    platform: 'video & sound from the web',
+    price: '',
+    tagline: 'Save video and sound straight from websites',
+    lead: 'A built-in browser with a download button: open a video, save it in the quality you want or just its sound. Everything downloads on the phone itself — no third-party servers, no ads. In development: test builds already run on a phone.',
+    version: '0.6 · test', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['A browser with a “Download” button', 'Any quality or sound only', 'Downloads in the background, even with the screen off', 'No ads — and hides them on websites', 'Opens sites blocked in your network'],
+    top: [
+      { id: 'browser', icon: 'globe', title: 'A browser with a download button', text: 'Open YouTube, TikTok or any site right inside AndoLoad. Found a video — tap “Download”. A link from another app can be sent with “Share → AndoLoad”.' },
+      { id: 'quality', icon: 'sliders', title: 'Pick the quality', text: 'A list from 360p to 4K with the size of each file — or sound only. You decide what to download.' },
+      { id: 'background', icon: 'moon', title: 'Background downloads', text: 'A queue: two files at once, the rest wait. Minimise the app or turn the screen off — the download goes on.' },
+      { id: 'adblock', icon: 'shield', title: 'No ads', text: 'There are no ads in AndoLoad itself, and the built-in protection hides them on websites.' },
+      { id: 'unblock', icon: 'door', title: 'Opens blocked sites', text: 'If a site doesn’t open in your network, AndoLoad tries a way around by itself — no separate VPN.' },
+    ],
+    more: [
+      { id: 'fullscreen', icon: 'expand', title: 'Full-screen video', text: 'A video in the built-in browser goes full screen and turns by itself to the shape of the video.' },
+      { id: 'engine', icon: 'restore', title: 'The engine updates itself', text: 'Sites change often — the download engine updates without a new version of the app.' },
+      { id: 'tabs', icon: 'hand', title: 'Tabs and long press', text: 'Several sites in tabs, like in a normal browser. Hold a finger on a video or a link — «Download video», «New tab» or «Add to wish list», without leaving the page.' },
+    ],
+    compare: [],
+    changelog: { version: '0.6', date: '04.12.2026', items: ['Tabs, like in a normal browser', 'Long-press menu: «Download video» right from the page', 'A wish list for clips to watch later', 'The download button can be moved with a finger', 'Full-screen video, ads on sites hidden, faster downloads'] },
+  },
+};
+
+/* AndoVizor — the open recorder (/root/Apps/andovizor, branch feat/app). In development: milestones 1–5 built and checked on the
+ * owner's second phone (03–04.12.2026): screen + mic / phone sound, back or front camera in the background, «Экран + лицо»,
+ * dictaphone + the phone's own sound, PIN vault (folder hidden from the gallery, other apps and USB), ring recorder (5-min parts,
+ * keep 15 min…2 h), start by motion / sound / time. An OPEN recorder: the system indicator and the notification are always
+ * visible (owner 03.12 — no disguise, no hidden recording). minSdk 24 → Android 7.0+. Not on sale → no price. */
+const ANDOVIZOR: Record<Language, AppCopy> = {
+  ru: {
+    name: 'AndoVizor',
+    platform: 'запись экрана, камер и звука',
+    price: '',
+    tagline: 'Пиши экран, камеры и звук — честно',
+    lead: 'Записывает экран, заднюю или фронтальную камеру, экран с кружком лица, диктофон и звук самого телефона. Камеры и звук пишут в фоне, записи лежат в сейфе под PIN-кодом. Без рекламы и подписок. Приложение в разработке.',
+    version: '0.1 · тест', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['Экран, камеры и звук — в разных сочетаниях', 'Камеры пишут в фоне', 'Экран с кружком лица', 'Сейф для записей под PIN-кодом', 'Регистратор: хранит последние минуты'],
+    top: [
+      { id: 'screen', icon: 'monitor', title: 'Запись экрана', text: 'С микрофоном, со звуком самого телефона или с обоими сразу. Размер видео подбирается под твой телефон.' },
+      { id: 'cameras', icon: 'video', title: 'Камеры в фоне', text: 'Задняя или фронтальная камера продолжает писать, даже когда приложение свёрнуто.' },
+      { id: 'face', icon: 'scan', title: 'Экран + лицо', text: 'Запись экрана с кружком фронтальной камеры поверх — для обзоров и уроков.' },
+      { id: 'audio', icon: 'mic', title: 'Диктофон и звук телефона', text: 'Только звук: микрофон, звук самого телефона без потерь или оба вместе.' },
+      { id: 'vault', icon: 'lock', title: 'Сейф под PIN-кодом', text: 'Записи лежат в закрытой папке: их не видят галерея, другие приложения и компьютер по проводу. Открываются по PIN-коду.' },
+    ],
+    more: [
+      { id: 'ring', icon: 'history', title: 'Регистратор', text: 'Камера или диктофон пишут по кругу: хранятся последние 15 минут — 2 часа, нужный кусок оставляешь навсегда.' },
+      { id: 'motion', icon: 'activity', title: 'Старт по движению и звуку', text: 'Запись начинается сама, когда в кадре движение, в комнате звук или пришло время.' },
+      { id: 'honest', icon: 'eye', title: 'Честный рекордер', text: 'Значок записи и уведомление видны всегда. AndoVizor — для своих записей, а не для слежки за людьми.' },
+    ],
+    compare: [],
+    changelog: { version: '0.1', date: '04.12.2026', items: ['Запись экрана, камер и звука', 'Сейф под PIN-кодом', 'Регистратор и старт по движению'] },
+  },
+  uz: {
+    name: 'AndoVizor',
+    platform: 'ekran, kamera va ovoz yozuvi',
+    price: '',
+    tagline: 'Ekran, kamera va ovozni yoz — halol',
+    lead: 'Ekranni, orqa yoki old kamerani, yuz doirachasi bilan ekranni, diktofon va telefonning o‘z ovozini yozadi. Kameralar va ovoz fonda yoziladi, yozuvlar PIN-kod ostidagi seyfda turadi. Reklama va obunasiz. Ilova ishlab chiqilmoqda.',
+    version: '0.1 · sinov', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['Ekran, kamera va ovoz — turli birikmalarda', 'Kameralar fonda yozadi', 'Yuz doirachasi bilan ekran', 'Yozuvlar uchun PIN-kodli seyf', 'Registrator: oxirgi daqiqalarni saqlaydi'],
+    top: [
+      { id: 'screen', icon: 'monitor', title: 'Ekran yozuvi', text: 'Mikrofon bilan, telefonning o‘z ovozi bilan yoki ikkalasi bilan birga. Video o‘lchami telefoningga moslanadi.' },
+      { id: 'cameras', icon: 'video', title: 'Kameralar fonda', text: 'Orqa yoki old kamera ilova yig‘ilgan bo‘lsa ham yozishda davom etadi.' },
+      { id: 'face', icon: 'scan', title: 'Ekran + yuz', text: 'Ustida old kamera doirachasi bo‘lgan ekran yozuvi — sharhlar va darslar uchun.' },
+      { id: 'audio', icon: 'mic', title: 'Diktofon va telefon ovozi', text: 'Faqat ovoz: mikrofon, telefonning o‘z ovozi yo‘qotishsiz yoki ikkalasi birga.' },
+      { id: 'vault', icon: 'lock', title: 'PIN-kodli seyf', text: 'Yozuvlar yopiq papkada turadi: ularni galereya, boshqa ilovalar va sim orqali ulangan kompyuter ko‘rmaydi. PIN-kod bilan ochiladi.' },
+    ],
+    more: [
+      { id: 'ring', icon: 'history', title: 'Registrator', text: 'Kamera yoki diktofon aylana bo‘yicha yozadi: oxirgi 15 daqiqa — 2 soat saqlanadi, kerakli bo‘lakni abadiy qoldirasan.' },
+      { id: 'motion', icon: 'activity', title: 'Harakat va ovozdan boshlash', text: 'Kadrda harakat, xonada ovoz paydo bo‘lsa yoki vaqt kelsa, yozuv o‘zi boshlanadi.' },
+      { id: 'honest', icon: 'eye', title: 'Halol rekorder', text: 'Yozuv belgisi va bildirishnoma doim ko‘rinib turadi. AndoVizor — o‘z yozuvlaring uchun, odamlarni kuzatish uchun emas.' },
+    ],
+    compare: [],
+    changelog: { version: '0.1', date: '04.12.2026', items: ['Ekran, kamera va ovoz yozuvi', 'PIN-kodli seyf', 'Registrator va harakatdan boshlash'] },
+  },
+  en: {
+    name: 'AndoVizor',
+    platform: 'screen, camera & sound recorder',
+    price: '',
+    tagline: 'Record the screen, cameras and sound — honestly',
+    lead: 'Records the screen, the back or the front camera, the screen with a face bubble, a dictaphone and the phone’s own sound. Cameras and sound keep recording in the background, recordings live in a PIN vault. No ads, no subscriptions. In development.',
+    version: '0.1 · test', size: '—', android: '7.0+', updated: '04.12.2026',
+    points: ['Screen, cameras and sound — in different combinations', 'Cameras record in the background', 'Screen with a face bubble', 'A PIN vault for recordings', 'Dashcam mode: keeps the last minutes'],
+    top: [
+      { id: 'screen', icon: 'monitor', title: 'Screen recording', text: 'With the microphone, with the phone’s own sound or with both. The video size fits your phone.' },
+      { id: 'cameras', icon: 'video', title: 'Cameras in the background', text: 'The back or the front camera keeps recording even when the app is minimised.' },
+      { id: 'face', icon: 'scan', title: 'Screen + face', text: 'A screen recording with a front-camera bubble on top — for reviews and lessons.' },
+      { id: 'audio', icon: 'mic', title: 'Dictaphone and phone sound', text: 'Sound only: the microphone, the phone’s own sound without loss, or both together.' },
+      { id: 'vault', icon: 'lock', title: 'A PIN vault', text: 'Recordings live in a closed folder: the gallery, other apps and a computer over a cable don’t see them. They open with a PIN.' },
+    ],
+    more: [
+      { id: 'ring', icon: 'history', title: 'Dashcam mode', text: 'A camera or the dictaphone records in a loop: the last 15 minutes — 2 hours are kept, the part you need you keep for good.' },
+      { id: 'motion', icon: 'activity', title: 'Start on motion and sound', text: 'Recording starts by itself when there is motion in the frame, sound in the room or the time comes.' },
+      { id: 'honest', icon: 'eye', title: 'An honest recorder', text: 'The recording indicator and the notification are always visible. AndoVizor is for your own recordings, not for watching people.' },
+    ],
+    compare: [],
+    changelog: { version: '0.1', date: '04.12.2026', items: ['Screen, camera and sound recording', 'A PIN vault', 'Dashcam mode and start on motion'] },
+  },
+};
+
+/* AndoNFC — NFC tags (the owner's plan PROJECT_PLAN.md v1.0.0; built by Antigravity on the owner's laptop, no code on the
+ * servers). PLANNED: every claim below is a plan, and the texts say so. No price, version or size yet. */
+const ANDONFC: Record<Language, AppCopy> = {
+  ru: {
+    name: 'AndoNFC',
+    platform: 'NFC-метки',
+    price: '',
+    tagline: 'Наклейка за копейки — пульт для телефона',
+    lead: 'Приложи телефон к NFC-метке — и сработает твой сценарий: «В машине», «Сон», «Работа». Визитка и Wi-Fi для гостей одним касанием, замок приложений по метке. Приложение в планах: рассказываем, что оно будет уметь.',
+    version: '—', size: '—', android: '7.0+', updated: '—',
+    points: ['Чтение и запись NFC-меток', 'Сценарии одним касанием', 'Визитка и Wi-Fi для гостей', 'Замок приложений по метке', 'Экспертный режим для памяти метки'],
+    top: [
+      { id: 'inspect', icon: 'nfc', title: 'Всё о метке', text: 'Тип чипа, номер, объём памяти и проверка, оригинальная ли метка.' },
+      { id: 'write', icon: 'contact', title: 'Визитка, Wi-Fi, ссылки', text: 'Запиши на метку визитку, Wi-Fi для гостей, ссылку или геометку «Где машина».' },
+      { id: 'scenes', icon: 'zap', title: 'Сценарии', text: 'Одно касание — цепочка действий: «Не беспокоить», яркость, громкость, фонарик, нужное приложение.' },
+      { id: 'lock', icon: 'lock', title: 'Замок по метке', text: 'Пароль на саму метку и замок на выбранные приложения: открываются касанием твоей метки.' },
+      { id: 'expert', icon: 'binary', title: 'Экспертный режим', text: 'Память метки целиком, экспорт и импорт — для тех, кто хочет всё видеть сам.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '—', date: '', items: [] },
+  },
+  uz: {
+    name: 'AndoNFC',
+    platform: 'NFC-teglar',
+    price: '',
+    tagline: 'Arzimas stiker — telefon uchun pult',
+    lead: 'Telefonni NFC-tegga tegizing — ssenariying ishga tushadi: «Mashinada», «Uyqu», «Ish». Bir teginishda vizitka va mehmonlar uchun Wi-Fi, teg bilan ilovalarni qulflash. Ilova rejada: u nima qila olishini aytib beramiz.',
+    version: '—', size: '—', android: '7.0+', updated: '—',
+    points: ['NFC-teglarni o‘qish va yozish', 'Bir teginishda ssenariylar', 'Mehmonlar uchun vizitka va Wi-Fi', 'Teg bilan ilovalarni qulflash', 'Teg xotirasi uchun ekspert rejimi'],
+    top: [
+      { id: 'inspect', icon: 'nfc', title: 'Teg haqida hammasi', text: 'Chip turi, raqami, xotira hajmi va teg asl ekanini tekshirish.' },
+      { id: 'write', icon: 'contact', title: 'Vizitka, Wi-Fi, havolalar', text: 'Tegga vizitka, mehmonlar uchun Wi-Fi, havola yoki «Mashina qayerda» geobelgisini yoz.' },
+      { id: 'scenes', icon: 'zap', title: 'Ssenariylar', text: 'Bir teginish — amallar zanjiri: «Bezovta qilmang», yorqinlik, ovoz, chiroq, kerakli ilova.' },
+      { id: 'lock', icon: 'lock', title: 'Teg bilan qulf', text: 'Tegning o‘ziga parol va tanlangan ilovalarga qulf: ular sening teging bilan ochiladi.' },
+      { id: 'expert', icon: 'binary', title: 'Ekspert rejimi', text: 'Teg xotirasi to‘liq, eksport va import — hammasini o‘zi ko‘rmoqchi bo‘lganlar uchun.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '—', date: '', items: [] },
+  },
+  en: {
+    name: 'AndoNFC',
+    platform: 'NFC tags',
+    price: '',
+    tagline: 'A cheap sticker becomes your phone’s remote',
+    lead: 'Touch an NFC tag with your phone and your scenario runs: “In the car”, “Sleep”, “Work”. A business card and guest Wi-Fi in one touch, apps locked by a tag. The app is planned: here is what it will do.',
+    version: '—', size: '—', android: '7.0+', updated: '—',
+    points: ['Read and write NFC tags', 'Scenarios in one touch', 'Business card and guest Wi-Fi', 'Lock apps with a tag', 'Expert mode for the tag’s memory'],
+    top: [
+      { id: 'inspect', icon: 'nfc', title: 'All about the tag', text: 'Chip type, ID, memory size and a check whether the tag is genuine.' },
+      { id: 'write', icon: 'contact', title: 'Card, Wi-Fi, links', text: 'Write a business card, guest Wi-Fi, a link or a “Where’s my car” geotag to a tag.' },
+      { id: 'scenes', icon: 'zap', title: 'Scenarios', text: 'One touch — a chain of actions: Do Not Disturb, brightness, volume, torch, the app you need.' },
+      { id: 'lock', icon: 'lock', title: 'Lock by tag', text: 'A password on the tag itself and a lock on chosen apps: they open with a touch of your tag.' },
+      { id: 'expert', icon: 'binary', title: 'Expert mode', text: 'The tag’s whole memory, export and import — for those who want to see everything themselves.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '—', date: '', items: [] },
+  },
+};
+
+export const APPS: Record<SiteAppId, Record<Language, AppCopy>> = {
+  andogram: ANDOGRAM, andusta: ANDUSTA, andeo: ANDEO, andoload: ANDOLOAD, andovizor: ANDOVIZOR, andonfc: ANDONFC,
+};
 
 /** Apps on sale (the access window → the bot: buy_<app>). */
 export const APP_IDS: AppId[] = ['andogram', 'andusta', 'andeo'];
 
-/** Every app on the site, in display order (cards, tabs, menu, footer). Those not in APP_IDS are «coming soon». */
-export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo'];
+/** Every app on the site, in display order (the apps list, «Проекты ▾», menu, footer): on sale first, then in development,
+ *  then planned. A new app = its APPS entry + its id here + APP_STATUS + its look (APP_ICON, colours in site.css). */
+export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo', 'andoload', 'andovizor', 'andonfc'];
+
+/** Where each app is (owner 04.12.2026: «у нас их сейчас 5… андовизор тоже готовится, андонфс в планах»). Only `sale` apps are
+ *  in APP_IDS (the access window, buy buttons). */
+export const APP_STATUS: Record<SiteAppId, AppStatus> = {
+  andogram: 'sale', andusta: 'sale', andeo: 'sale', andoload: 'dev', andovizor: 'dev', andonfc: 'plan',
+};
 
 export const isOnSale = (id: SiteAppId): id is AppId => (APP_IDS as SiteAppId[]).includes(id);
 

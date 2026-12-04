@@ -165,7 +165,7 @@ export function Site() {
       <Footer />
       {/* только черновик для владельца (VITE_DRAFT=1): «Сейчас | Дорого»; в обычную сборку не попадает */}
       {import.meta.env.VITE_DRAFT === '1' && <DraftSwitch />}
-      {/* not on a demo page, and not on the page of an app that isn't on sale yet (Andeo) */}
+      {/* not on a demo page, and not on the page of an app that isn't on sale (AndoLoad, AndoVizor, AndoNFC since 04.12) */}
       <StickyCta
         enabled={route.page !== 'demo' && !(route.page === 'app' && !isOnSale(route.app)) && !menuOpen && !access.open}
         app={route.page === 'app' && isOnSale(route.app) ? route.app : undefined}

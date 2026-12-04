@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { ArrowRight, Check, Clock, Plus, X } from 'lucide-react';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowRight, Check, Clock, Plus, Search, X } from 'lucide-react';
 import type { SiteAppId } from '../types';
-import { demoHref } from '../components/sandbox/demos';
-import { APPS, SITE_APP_IDS, isOnSale } from './copy';
+import { demoHref, isListedDemo } from '../components/sandbox/demos';
+import { APPS, APP_STATUS, SITE_APP_IDS, isOnSale } from './copy';
 import { Link, useSite } from './context';
 import { Icon } from './icons';
 import { Hero } from './Hero';
@@ -72,47 +72,162 @@ function Demos() {
   );
 }
 
+/** The search field of the apps list shows up from this many apps on (owner 04.12: «в будущем будет десятки или сотни
+ *  приложений»). With fewer, the row of names is enough. */
+const SEARCH_FROM = 9;
+const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The apps list (owner 04.12: «нужен список приложений, в котором пользователь выбирает, о каком приложении он хочет узнать,
+ *  и, выбирая его, получает всю информацию о нём» — like the comparison tabs he pointed at). A row of names (scrolls sideways on
+ *  a phone, search from SEARCH_FROM apps on) → the chosen app: its club card, where it is (price / in development / planned),
+ *  tagline, text, buttons, its five main points and its comparison. Replaces the three cards «Выбери своё» and the separate
+ *  «Сравнение» section (its anchor #/compare points at the comparison inside). */
 function Apps() {
   const { t, lang, openAccess } = useSite();
+  const [which, setWhich] = useState<SiteAppId>(SITE_APP_IDS[0]);
+  const [q, setQ] = useState('');
+  const rowRef = useRef<HTMLDivElement>(null);
+  const query = q.trim().toLowerCase();
+  const list = query
+    ? SITE_APP_IDS.filter((id) => {
+        const x = APPS[id][lang];
+        return `${x.name} ${x.platform} ${x.tagline}`.toLowerCase().includes(query);
+      })
+    : SITE_APP_IDS;
+
+  const pick = (id: SiteAppId, focus = false) => {
+    setWhich(id);
+    requestAnimationFrame(() => {
+      const tab = document.getElementById(`app-tab-${id}`);
+      if (focus) tab?.focus({ preventScroll: true });
+      // keep the chosen name in view inside the row, without moving the page
+      const row = rowRef.current;
+      if (tab && row) {
+        const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+        row.scrollTo({ left, behavior: prefersReduced() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = list.indexOf(which);
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (i + 1) % list.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + list.length) % list.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = list.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    pick(list[next], true);
+  };
+
+  const a = APPS[which][lang];
+  const status = APP_STATUS[which];
+  const firstDemo = a.top.find((f) => f.demo && isListedDemo(f.demo))?.demo;
   return (
     <section className="section" id="apps" aria-labelledby="apps-title">
       <div className="wrap">
-        <SectionHead kicker={t.apps.kicker} title={t.apps.title} id="apps-title" />
-        <div className="apps-grid">
-          {SITE_APP_IDS.map((id, i) => {
-            const a = APPS[id][lang];
-            return (
-              <article key={id} className="app-block" aria-label={a.name}>
-                <MemberCard app={id} num={i + 1}>
-                  <p className="mcard-tagline">{a.tagline}</p>
-                  <ul className="mcard-points">
-                    {a.points.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                  <p className="mcard-facts">
-                    v{a.version} · {a.size} · Android {a.android}
-                  </p>
-                </MemberCard>
-                <div className="app-actions">
-                  <Link to={appHref(id)} className="btn btn--outline">
-                    {t.apps.details}
+        <SectionHead kicker={t.apps.kicker} title={t.apps.title} lead={t.apps.lead} id="apps-title" />
+        {SITE_APP_IDS.length >= SEARCH_FROM && (
+          <label className="appx-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={q}
+              placeholder={t.apps.search}
+              aria-label={t.apps.search}
+              onChange={(e) => {
+                setQ(e.target.value);
+                const qq = e.target.value.trim().toLowerCase();
+                const found = SITE_APP_IDS.filter((id) => {
+                  const x = APPS[id][lang];
+                  return `${x.name} ${x.platform} ${x.tagline}`.toLowerCase().includes(qq);
+                });
+                if (found.length && !found.includes(which)) setWhich(found[0]);
+              }}
+            />
+          </label>
+        )}
+        <div className="appx-row" ref={rowRef}>
+          <div className="appx-tabs" role="tablist" aria-labelledby="apps-title">
+            {list.map((id) => {
+              const x = APPS[id][lang];
+              const st = APP_STATUS[id];
+              const on = which === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`app-tab-${id}`}
+                  aria-selected={on}
+                  aria-controls="app-panel"
+                  tabIndex={on ? 0 : -1}
+                  className={`appx-tab appx-tab--${st}${on ? ' is-on' : ''}`}
+                  onClick={() => pick(id)}
+                  onKeyDown={onKey}
+                >
+                  <span className="appx-tab-name">{x.name}</span>
+                  <span className="appx-tab-sub">{st === 'sale' ? <Price value={x.price} /> : t.apps.status[st]}</span>
+                </button>
+              );
+            })}
+          </div>
+          {list.length === 0 && <p className="appx-empty">{t.apps.empty}</p>}
+        </div>
+
+        <div id="app-panel" role="tabpanel" aria-labelledby={`app-tab-${which}`} className="appx-panel" key={which}>
+          <div className="appx-top">
+            <div className="appx-card">
+              <MemberCard app={which} num={SITE_APP_IDS.indexOf(which) + 1} />
+            </div>
+            <div className="appx-info">
+              <p className={`appx-status appx-status--${status}`}>
+                <span className="appx-dot" aria-hidden="true" />
+                {t.apps.status[status]}
+                {status === 'sale' && (
+                  <>
+                    {' · '}
+                    <Price value={a.price} />
+                  </>
+                )}
+              </p>
+              <h3 className="appx-tagline">{a.tagline}</h3>
+              <p className="appx-lead">{a.lead}</p>
+              <div className="appx-actions">
+                {isOnSale(which) && (
+                  <button type="button" className="btn btn--primary" onClick={() => openAccess(which)}>
+                    {t.apps.buy} · <Price value={a.price} />
+                  </button>
+                )}
+                <Link to={appHref(which)} className="btn btn--outline">
+                  {t.apps.details}
+                </Link>
+                {firstDemo && (
+                  <Link to={demoHref(firstDemo)} className="text-link">
+                    {t.appPage.tryDemo}
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  {isOnSale(id) ? (
-                    <button type="button" className="btn btn--primary" onClick={() => openAccess(id)}>
-                      {t.apps.buy} · <Price value={a.price} />
-                    </button>
-                  ) : (
-                    <span className="btn btn--soon">
-                      {t.apps.soonShort}
-                      {' · '}
-                      <Price value={a.price} />
-                    </span>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="appx-main">
+            <h4 className="appx-h">{t.apps.main}</h4>
+            <ul className="appx-points">
+              {a.points.map((pt) => (
+                <li key={pt}>
+                  <Check size={17} strokeWidth={2} aria-hidden="true" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {a.compare.length > 0 && (
+            <div className="appx-compare" id="compare">
+              <h4 className="appx-h">{a.compareTitle ?? t.compare.title}</h4>
+              <CompareList app={which} />
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -152,47 +267,6 @@ export function CompareList({ app }: { app: SiteAppId }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-function Compare() {
-  const { t } = useSite();
-  const [which, setWhich] = useState<SiteAppId>('andogram');
-  const tabs: { id: SiteAppId; label: string }[] = SITE_APP_IDS.map((id) => ({ id, label: APPS[id].ru.name }));
-  return (
-    <section className="section section--paper" id="compare" aria-labelledby="compare-title">
-      <div className="wrap">
-        <SectionHead kicker={t.compare.kicker} title={t.compare.title} id="compare-title" />
-        <div className="switch" role="tablist" aria-labelledby="compare-title">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              id={`cmp-tab-${tab.id}`}
-              aria-selected={which === tab.id}
-              aria-controls="cmp-panel"
-              tabIndex={which === tab.id ? 0 : -1}
-              className={`switch-btn${which === tab.id ? ' is-on' : ''}`}
-              onClick={() => setWhich(tab.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                  const step = e.key === 'ArrowRight' ? 1 : -1;
-                  const next = tabs[(tabs.findIndex((x) => x.id === which) + step + tabs.length) % tabs.length].id;
-                  setWhich(next);
-                  document.getElementById(`cmp-tab-${next}`)?.focus();
-                }
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <div id="cmp-panel" role="tabpanel" aria-labelledby={`cmp-tab-${which}`}>
-          <CompareList key={which} app={which} />
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -254,7 +328,6 @@ export function Home() {
       <Highlights />
       <Demos />
       <Apps />
-      <Compare />
       <Install />
       <Faq />
     </>

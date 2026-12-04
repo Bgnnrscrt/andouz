@@ -2,6 +2,8 @@ import {
   Archive, ArrowDownWideNarrow, Download, Eye, Ghost, History, Image as ImageIcon, KeyRound, LayoutGrid,
   MapPin, Mic, Music, Camera, ScanFace, ShieldCheck, Sparkles, StickyNote, Trash2, Type, UserMinus, Send,
   LockKeyhole, RotateCcw, Hand, FastForward, Maximize2, FileAudio, Scissors, ListMusic, FolderInput, Play,
+  Globe, SlidersHorizontal, Moon, DoorOpen, MonitorSmartphone, Video, Activity, Nfc, Contact, Zap, Binary,
+  ArrowDownToLine, CircleDot, SmartphoneNfc,
   type LucideIcon,
 } from 'lucide-react';
 import type { SiteAppId } from '../types';
@@ -37,10 +39,26 @@ export const ICONS: Record<IconName, LucideIcon> = {
   scissors: Scissors,
   playlist: ListMusic,
   folder: FolderInput,
+  globe: Globe,
+  sliders: SlidersHorizontal,
+  moon: Moon,
+  door: DoorOpen,
+  monitor: MonitorSmartphone,
+  video: Video,
+  activity: Activity,
+  nfc: Nfc,
+  contact: Contact,
+  zap: Zap,
+  binary: Binary,
 };
 
 /** The app's emblem icon (paper plane / camera / play — the triangle of Andeo's launcher icon). */
-export const APP_ICON: Record<SiteAppId, LucideIcon> = { andogram: Send, andusta: Camera, andeo: Play };
+export const APP_ICON: Record<SiteAppId, LucideIcon> = {
+  andogram: Send, andusta: Camera, andeo: Play,
+  andoload: ArrowDownToLine, // a download arrow into a tray
+  andovizor: CircleDot, // the recording dot (its launcher icon: a red dot in a viewfinder)
+  andonfc: SmartphoneNfc, // a phone over a tag
+};
 
 export const Icon: React.FC<{ name: IconName; size?: number }> = ({ name, size = 20 }) => {
   const C = ICONS[name];

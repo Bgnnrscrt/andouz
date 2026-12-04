@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, ChevronDown, ExternalLink, Star, Ticket } from 'lucide-react';
 import type { AppId, Language } from '../types';
-import { APPS, BOT_URL, COPY, SITE_APP_IDS, isOnSale } from './copy';
+import { APPS, APP_IDS, BOT_URL, COPY, isOnSale } from './copy';
 import { AppEmblem } from './icons';
 import { Price } from './parts';
 import { Sheet } from './Sheet';
@@ -82,7 +82,8 @@ function AppMenu({
       className={`app-menu${floating ? ' is-floating' : ''}`}
       onKeyDown={onKeyDown}
     >
-      {SITE_APP_IDS.map((id) => {
+      {/* only the apps on sale: an app in development or planned has no price yet (since 04.12, five-plus apps on the site) */}
+      {APP_IDS.map((id) => {
         const app = APPS[id][lang];
         const sale = isOnSale(id);
         const on = selected === id;

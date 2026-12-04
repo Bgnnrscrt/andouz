@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ArrowRight, Check, ChevronDown, Languages, Menu, Send } from 'lucide-react';
 import type { AppId, Language, SiteAppId } from '../types';
-import { APPS, BOT_URL, SITE_APP_IDS, isOnSale, lowestPrice } from './copy';
+import { APPS, APP_STATUS, BOT_URL, SITE_APP_IDS, lowestPrice } from './copy';
 import { Link, useSite } from './context';
 import { AndoLogo, AppEmblem } from './icons';
 import { Price } from './parts';
@@ -110,7 +110,7 @@ function LangMenu() {
   );
 }
 
-/** One app in a list of projects: its emblem, name, what it is for and «Скоро» while it is not on sale. */
+/** One app in a list of projects: its emblem, name, what it is for and, for an app not on sale, where it is («В разработке», «В планах»). */
 function ProjectRow({ id }: { id: SiteAppId }) {
   const { t, lang } = useSite();
   const a = APPS[id][lang];
@@ -121,7 +121,7 @@ function ProjectRow({ id }: { id: SiteAppId }) {
         <span className="proj-name">{a.name}</span>
         <span className="proj-platform">{a.platform}</span>
       </span>
-      {!isOnSale(id) && <span className="soon-tag">{t.apps.soonShort}</span>}
+      {APP_STATUS[id] !== 'sale' && <span className="soon-tag">{t.apps.status[APP_STATUS[id]]}</span>}
     </>
   );
 }
@@ -184,6 +184,12 @@ function ProjectsMenu() {
               </Link>
             </li>
           ))}
+          <li className="proj-all-row">
+            <Link to={sectionHref('apps')} className="proj-all" onNavigate={() => setOpen(false)}>
+              {t.apps.all}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </li>
         </ul>
       )}
     </div>
@@ -266,6 +272,12 @@ function MenuNav({ onClose }: { onClose: () => void }) {
               </Link>
             </li>
           ))}
+          <li className="menu-all-row">
+            <Link to={sectionHref('apps')} className="menu-all" onNavigate={onClose}>
+              {t.apps.all}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </li>
         </ul>
       )}
       {after.map(([to, label], i) => (

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { SiteAppId } from '../types';
 import { demoHref, isListedDemo } from '../components/sandbox/demos';
-import { APPS, SITE_APP_IDS, isOnSale } from './copy';
+import { APPS, APP_STATUS, SITE_APP_IDS, isOnSale } from './copy';
 import { Link, useSite } from './context';
 import { CompareList } from './Home';
 import { Icon } from './icons';
@@ -14,19 +14,25 @@ export function AppPage({ app }: { app: SiteAppId }) {
   const a = APPS[app][lang];
   const p = t.appPage;
   const firstDemo = a.top.find((f) => f.demo && isListedDemo(f.demo))?.demo;
-  /** «Купить» for an app on sale; «Скоро в продаже» (plain text, not a button) for the others. */
+  const status = APP_STATUS[app];
+  /** «Купить» for an app on sale; for the others where it is — «В разработке» / «В планах» (plain text, not a button). */
   const buy = (className: string) =>
     isOnSale(app) ? (
       <button type="button" className={className} onClick={() => openAccess(app)}>
         {p.buy} · <Price value={a.price} />
       </button>
     ) : (
-      <span className={`${className} btn--soon`}>
-        {t.apps.soon}
-        {' · '}
-        <Price value={a.price} />
-      </span>
+      <span className={`${className} btn--soon`}>{t.apps.status[status]}</span>
     );
+  // an app in development or planned has no size / date yet: such facts («—») are not shown
+  const facts = (
+    [
+      [p.facts.version, a.version],
+      [p.facts.size, a.size],
+      [p.facts.android, a.android],
+      [p.facts.updated, a.updated],
+    ] as const
+  ).filter(([, v]) => v && v !== '—');
 
   return (
     <>
@@ -59,24 +65,16 @@ export function AppPage({ app }: { app: SiteAppId }) {
               <MemberCard app={app} num={SITE_APP_IDS.indexOf(app) + 1} big />
             </div>
           </div>
-          <dl className="facts">
-            <div>
-              <dt>{p.facts.version}</dt>
-              <dd>{a.version}</dd>
-            </div>
-            <div>
-              <dt>{p.facts.size}</dt>
-              <dd>{a.size}</dd>
-            </div>
-            <div>
-              <dt>{p.facts.android}</dt>
-              <dd>{a.android}</dd>
-            </div>
-            <div>
-              <dt>{p.facts.updated}</dt>
-              <dd>{a.updated}</dd>
-            </div>
-          </dl>
+          {facts.length > 0 && (
+            <dl className="facts">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 
@@ -106,45 +104,51 @@ export function AppPage({ app }: { app: SiteAppId }) {
         </div>
       </section>
 
+      {a.more.length > 0 && (
       <section className="section section--paper" aria-labelledby="more-title">
-        <div className="wrap">
-          <SectionHead kicker={a.name} title={p.more} id="more-title" />
-          <ul className="more-grid">
-            {a.more.map((f) => (
-              <li key={f.id} className="more-item">
-                <span className="feat-icon">
-                  <Icon name={f.icon} size={20} />
-                </span>
-                <div>
-                  <h3 className="more-title">
-                    {tieDash(f.title)}
-                    {f.test && <span className="tag">{p.test}</span>}
-                  </h3>
-                  <p>{f.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+          <div className="wrap">
+            <SectionHead kicker={a.name} title={p.more} id="more-title" />
+            <ul className="more-grid">
+              {a.more.map((f) => (
+                <li key={f.id} className="more-item">
+                  <span className="feat-icon">
+                    <Icon name={f.icon} size={20} />
+                  </span>
+                  <div>
+                    <h3 className="more-title">
+                      {tieDash(f.title)}
+                      {f.test && <span className="tag">{p.test}</span>}
+                    </h3>
+                    <p>{f.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
+      {a.compare.length > 0 && (
       <section className="section" aria-labelledby="cmp-title">
-        <div className="wrap">
-          <SectionHead kicker={t.compare.kicker} title={a.compareTitle ?? p.compare} id="cmp-title" />
-          <CompareList app={app} />
-        </div>
-      </section>
+          <div className="wrap">
+            <SectionHead kicker={t.compare.kicker} title={a.compareTitle ?? p.compare} id="cmp-title" />
+            <CompareList app={app} />
+          </div>
+        </section>
+      )}
 
+      {a.changelog.items.length > 0 && (
       <section className="section section--paper" aria-labelledby="news-title">
-        <div className="wrap news">
-          <SectionHead kicker={`v${a.changelog.version} · ${a.changelog.date}`} title={p.whatsNew} id="news-title" />
-          <ul className="news-list">
-            {a.changelog.items.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+          <div className="wrap news">
+            <SectionHead kicker={`v${a.changelog.version} · ${a.changelog.date}`} title={p.whatsNew} id="news-title" />
+            <ul className="news-list">
+              {a.changelog.items.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="cta-band">
         <div className="wrap cta-band-in">

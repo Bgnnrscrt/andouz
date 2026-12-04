@@ -5,7 +5,7 @@ import { demoFromHash, isFeaturesHash, type DemoId } from '../components/sandbox
  * Hash routes. The old portal's addresses keep working: #/projects/<app>, its
  * /features, every demo #/projects/<app>/<demo> (the bot sends these links), and
  * #/docs, #/support, #/community now open the matching part of the home page.
- * Andeo (not on sale yet, no demos) has only its page: #/projects/andeo (+ /features).
+ * Apps without demos (Andeo, and AndoLoad / AndoVizor / AndoNFC that are not on sale) have only their page: #/projects/<app> (+ /features).
  */
 
 export type SectionId = 'features' | 'demos' | 'apps' | 'compare' | 'install' | 'faq' | 'contact';
@@ -38,7 +38,10 @@ export const parseHash = (hash: string = window.location.hash): Route => {
     if (demo) return { page: 'demo', app: second, demo };
     return { page: 'app', app: second, features: isFeaturesHash(path) };
   }
-  if (first === 'projects' && second === 'andeo') return { page: 'app', app: 'andeo', features: isFeaturesHash(path) };
+  // apps without demos — only their page (+ /features): Andeo and the ones not on sale yet
+  if (first === 'projects' && (second === 'andeo' || second === 'andoload' || second === 'andovizor' || second === 'andonfc')) {
+    return { page: 'app', app: second, features: isFeaturesHash(path) };
+  }
   if (first && SECTIONS[first]) return { page: 'home', section: SECTIONS[first] };
   return { page: 'home' };
 };
