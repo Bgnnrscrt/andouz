@@ -1,4 +1,4 @@
-import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, type MouseEvent, type ReactNode, type CSSProperties } from 'react';
 import type { AppId, Language, SiteAppId } from '../types';
 import type { SiteCopy } from './copy';
 
@@ -29,6 +29,7 @@ export function Link({
   ariaLabel,
   current,
   onNavigate,
+  style,
 }: {
   to: string;
   className?: string;
@@ -37,6 +38,8 @@ export function Link({
   /** Marks the link of the place the visitor is in (aria-current). */
   current?: boolean;
   onNavigate?: () => void;
+  /** Inline style (e.g. an app's colour as a CSS variable for a card that is itself the link). */
+  style?: CSSProperties;
 }) {
   const { navigate } = useSite();
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -46,7 +49,7 @@ export function Link({
     navigate(to);
   };
   return (
-    <a href={to} className={className} onClick={onClick} aria-label={ariaLabel} aria-current={current || undefined}>
+    <a href={to} className={className} style={style} onClick={onClick} aria-label={ariaLabel} aria-current={current || undefined}>
       {children}
     </a>
   );

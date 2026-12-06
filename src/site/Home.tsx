@@ -39,7 +39,7 @@ function Highlights() {
   );
 }
 
-function Demos() {
+export function Demos() {
   const { t } = useSite();
   const d = t.demos;
   return (

@@ -118,6 +118,9 @@ function useCurtain(section: RefObject<HTMLElement | null>) {
       stage.style.setProperty('--m', `${m}px`);
       stage.style.setProperty('--y', `${y}px`);
       stage.style.setProperty('--hem', String(Math.min(1, Math.max(0, (H + m) / (0.08 * H)))));
+      // the end of the headline's rise (0 → 1) and its height: for the text that fills the paper under it (draft, 06.12)
+      stage.style.setProperty('--p', String(rise > 0 ? Math.min(1, Math.max(0, (s - rise * 0.8) / (rise * 0.35))) : 1));
+      stage.style.setProperty('--hh', `${head.offsetHeight}px`);
       el.classList.toggle('is-lifted', s >= H);
     };
     const onScroll = () => {
@@ -147,19 +150,31 @@ function useCurtain(section: RefObject<HTMLElement | null>) {
   }, [section]);
 }
 
-/** `lead={false}` — без абзаца и строки «Без Root · Android 8+…» под шторой (варианты «меньше текста» на черновике, 06.12). */
-export function Hero({ lead = true }: { lead?: boolean } = {}) {
+/** `lead={false}` — без абзаца и строки «Без Root · Android 8+…» под шторой (варианты «меньше текста» на черновике, 06.12).
+ *  `fill` — на телефоне абзац и эта строка встают на бумагу прямо под поднявшимся заголовком, чтобы под ним не было
+ *  полэкрана пустоты (черновик, 06.12: «сайт кажется пустым… много белого пустого фона»). */
+export function Hero({ lead = true, fill = false }: { lead?: boolean; fill?: boolean } = {}) {
   const { t, lang, openAccess } = useSite();
   const h = t.hero;
   const ref = useRef<HTMLElement>(null);
   useCurtain(ref);
   return (
-    <section ref={ref} className="hero" aria-labelledby="hero-title" style={{ '--fit': FIT[lang] } as CSSProperties}>
+    <section ref={ref} className={`hero${fill ? ' hero--fill' : ''}`} aria-labelledby="hero-title" style={{ '--fit': FIT[lang] } as CSSProperties}>
       <div className="hero-pin">
         <div className="hero-stage">
           <div className="hero-layer hero-paper">
             <div className="hero-room" />
             <HeroHead />
+            {fill && (
+              <div className="hero-fill" aria-hidden="true">
+                <p className="hero-lead">{h.lead.split(BRANDS).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
+                <ul className="trust">
+                  {h.trust.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div className="hero-layer hero-media">
             <div className="hero-room">
