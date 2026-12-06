@@ -14,7 +14,9 @@ export type IconName =
   | 'globe' | 'sliders' | 'moon' | 'door' | 'monitor' | 'video' | 'activity' | 'nfc' | 'contact' | 'zap' | 'binary';
 
 /** Where an app is: on sale (buy in the bot), in development (test builds), planned (not built yet). */
-export type AppStatus = 'sale' | 'dev' | 'plan';
+/** sale — в продаже (цена, окно покупки); ready — готово, но продажа ещё не открыта (06.12: AndoLoad); dev — в разработке;
+ *  plan — в планах. «В будущем» — не статус приложения, а 10 мест в каталоге со знаком «?» (`catalog.future`). */
+export type AppStatus = 'sale' | 'ready' | 'dev' | 'plan';
 
 export interface Feature {
   id: string;
@@ -81,6 +83,14 @@ export interface SiteCopy {
   apps: {
     kicker: string; title: string; lead: string; details: string; buy: string; soon: string; soonShort: string; tests: string;
     status: Record<AppStatus, string>; main: string; all: string; search: string; empty: string;
+  };
+  /** The catalogue on the home page (owner 06.12 picked the look «Ящик + карусель»: a box of icons, «Все приложения» opens
+   *  the whole list 4 in a row, big cards to swipe; 16 places — 6 apps and 10 «?» «В будущем»). */
+  catalog: {
+    kicker: string; title: string; all: string; swipe: string; more: string; future: string;
+    nums: { apps: string; ready: string; once: string; subs: string };
+    why: { kicker: string; title: string; items: { title: string; text: string }[] };
+    steps: string[];
   };
   compare: { kicker: string; title: string; official: string; ours: string; test: string };
   install: { kicker: string; title: string; steps: { title: string; text: string }[]; note: string; cta: string };
@@ -154,8 +164,23 @@ const RU: SiteCopy = {
   apps: {
     kicker: 'Приложения', title: 'Выбери своё', lead: 'Выбери приложение — покажем, что оно умеет, сколько стоит и чем лучше обычного.',
     details: 'Подробнее', buy: 'Купить', soon: 'Скоро в продаже', soonShort: 'Скоро', tests: 'В тесте',
-    status: { sale: 'В продаже', dev: 'В разработке', plan: 'В планах' }, main: 'Главное', all: 'Все приложения',
+    status: { sale: 'В продаже', ready: 'Готово', dev: 'В разработке', plan: 'В планах' }, main: 'Главное', all: 'Все приложения',
     search: 'Найти приложение', empty: 'Ничего не нашлось',
+  },
+  catalog: {
+    kicker: 'Каталог', title: 'Приложения ANDO', all: 'Все приложения', swipe: 'Листай — каждое крупно', more: 'ещё', future: 'В будущем',
+    nums: { apps: 'приложений в ANDO', ready: 'уже готовы', once: 'оплата — навсегда', subs: 'подписок' },
+    why: {
+      kicker: 'Почему ANDO',
+      title: 'Твой телефон — твои правила',
+      items: [
+        { title: 'Платишь один раз', text: 'Никаких подписок: купил — пользуешься.' },
+        { title: 'Без Root', text: 'Ставится рядом с обычными приложениями.' },
+        { title: 'Проверь до покупки', text: 'Живые демо прямо в браузере.' },
+        { title: 'Файл — от нас', text: 'Бот пришлёт приложение сразу после оплаты.' },
+      ],
+    },
+    steps: [`Звёзды Telegram в боте ${BOT}`, 'Бот пришлёт файл — открой его', 'Код из бота — и приложение твоё'],
   },
   compare: { kicker: 'Сравнение', title: 'Обычное приложение и наше', official: 'Обычное', ours: 'Наше', test: 'тест' },
   install: {
@@ -273,8 +298,23 @@ const UZ: SiteCopy = {
   apps: {
     kicker: 'Ilovalar', title: 'O‘zingnikini tanla', lead: 'Ilovani tanla — nima qila olishi, narxi va oddiysidan nimasi yaxshiroq ekanini ko‘rsatamiz.',
     details: 'Batafsil', buy: 'Sotib olish', soon: 'Tez orada sotuvda', soonShort: 'Tez orada', tests: 'Sinovda',
-    status: { sale: 'Sotuvda', dev: 'Ishlab chiqilmoqda', plan: 'Rejada' }, main: 'Asosiysi', all: 'Barcha ilovalar',
+    status: { sale: 'Sotuvda', ready: 'Tayyor', dev: 'Ishlab chiqilmoqda', plan: 'Rejada' }, main: 'Asosiysi', all: 'Barcha ilovalar',
     search: 'Ilova qidirish', empty: 'Hech narsa topilmadi',
+  },
+  catalog: {
+    kicker: 'Katalog', title: 'ANDO ilovalari', all: 'Barcha ilovalar', swipe: 'Suring — har biri yaqindan', more: 'yana', future: 'Kelajakda',
+    nums: { apps: 'ilova ANDOda', ready: 'tayyor', once: 'bir marta to‘lov — abadiy', subs: 'obuna' },
+    why: {
+      kicker: 'Nega ANDO',
+      title: 'Telefoning — qoidalaring',
+      items: [
+        { title: 'Bir marta to‘laysan', text: 'Obunalar yo‘q: sotib olding — foydalanasan.' },
+        { title: 'Root kerak emas', text: 'Oddiy ilovalar yonida o‘rnatiladi.' },
+        { title: 'Sotib olishdan oldin sinab ko‘r', text: 'Jonli demolar to‘g‘ridan-to‘g‘ri brauzerda.' },
+        { title: 'Fayl — bizdan', text: 'To‘lovdan so‘ng bot ilovani darhol yuboradi.' },
+      ],
+    },
+    steps: [`${BOT} botida Telegram yulduzlari bilan`, 'Bot faylni yuboradi — uni och', 'Botdagi kod — va ilova seniki'],
   },
   compare: { kicker: 'Taqqoslash', title: 'Oddiy ilova va bizniki', official: 'Oddiy', ours: 'Bizniki', test: 'sinov' },
   install: {
@@ -392,8 +432,23 @@ const EN: SiteCopy = {
   apps: {
     kicker: 'Apps', title: 'Pick yours', lead: 'Pick an app — we’ll show what it does, what it costs and how it beats the ordinary one.',
     details: 'Details', buy: 'Buy', soon: 'Coming soon', soonShort: 'Soon', tests: 'In testing',
-    status: { sale: 'On sale', dev: 'In development', plan: 'Planned' }, main: 'Highlights', all: 'All apps',
+    status: { sale: 'On sale', ready: 'Ready', dev: 'In development', plan: 'Planned' }, main: 'Highlights', all: 'All apps',
     search: 'Find an app', empty: 'Nothing found',
+  },
+  catalog: {
+    kicker: 'Catalogue', title: 'ANDO apps', all: 'All apps', swipe: 'Swipe — each one up close', more: 'more', future: 'Coming later',
+    nums: { apps: 'apps in ANDO', ready: 'ready now', once: 'payment — forever', subs: 'subscriptions' },
+    why: {
+      kicker: 'Why ANDO',
+      title: 'Your phone, your rules',
+      items: [
+        { title: 'Pay once', text: 'No subscriptions: buy it — use it.' },
+        { title: 'No root', text: 'Installs next to your regular apps.' },
+        { title: 'Try before you buy', text: 'Live demos right in the browser.' },
+        { title: 'The file comes from us', text: 'The bot sends the app right after payment.' },
+      ],
+    },
+    steps: [`Telegram Stars in our bot ${BOT}`, 'The bot sends the file — open it', 'The code from the bot — and the app is yours'],
   },
   compare: { kicker: 'Comparison', title: 'The regular app and ours', official: 'Regular', ours: 'Ours', test: 'beta' },
   install: {
@@ -1044,7 +1099,7 @@ export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo', 'andol
 /** Where each app is (owner 04.12.2026: «у нас их сейчас 5… андовизор тоже готовится, андонфс в планах»). Only `sale` apps are
  *  in APP_IDS (the access window, buy buttons). */
 export const APP_STATUS: Record<SiteAppId, AppStatus> = {
-  andogram: 'sale', andusta: 'sale', andeo: 'sale', andoload: 'dev', andovizor: 'dev', andonfc: 'plan',
+  andogram: 'sale', andusta: 'sale', andeo: 'sale', andoload: 'ready', andovizor: 'dev', andonfc: 'plan',
 };
 
 export const isOnSale = (id: SiteAppId): id is AppId => (APP_IDS as SiteAppId[]).includes(id);

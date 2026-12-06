@@ -16,10 +16,10 @@ export type Route =
   | { page: 'demo'; app: AppId; demo: DemoId };
 
 const SECTIONS: Record<string, SectionId> = {
-  features: 'features',
+  features: 'apps', // 06.12: «Возможности» и «Сравнение» ушли с главной на страницы приложений — старые адреса ведут в каталог
   demos: 'demos',
   apps: 'apps',
-  compare: 'compare',
+  compare: 'apps',
   install: 'install',
   faq: 'faq',
   contact: 'contact',

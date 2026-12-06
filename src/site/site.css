@@ -1537,233 +1537,29 @@ img.emoji {
   }
 }
 
-/* ---------- apps list (owner 04.12.2026: «список приложений, в котором пользователь выбирает, о каком приложении он хочет
-   узнать») — a row of names like book tabs (scrolls sideways on a phone), the chosen app below. Home.tsx → Apps ---------- */
-.appx-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 420px;
-  min-height: 48px;
-  margin: 0 0 18px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--card);
-  color: var(--ink-3);
-}
-.appx-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: none;
-  font: 500 16px/1.2 var(--font-body);
-  color: var(--ink);
-  outline: none;
-}
-.appx-search:focus-within {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px var(--green-soft);
-}
-.appx-row {
-  margin: 0 -20px 28px;
-  padding: 0 20px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 20px; /* snapping keeps the first name clear of the edge */
-  scrollbar-width: none;
-  border-bottom: 1px solid var(--line);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 30px), transparent 100%);
-}
-.appx-row::-webkit-scrollbar {
+/* ---------- the curtain with the lead (Hero fill, home since 06.12): on a phone the lead and «Без Root · Android 8+ ·
+   Stars» stand on the paper right under the risen headline (--p / --hh come from useCurtain), so half a screen of
+   empty paper is gone; under the curtain only the buttons stay ---------- */
+.hero-fill {
   display: none;
 }
-.appx-tabs {
-  display: flex;
-  gap: clamp(22px, 6.5vw, 40px);
-  width: max-content;
-  padding-right: 24px;
-}
-.appx-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  min-height: 58px;
-  padding: 8px 0 12px;
-  border: 0;
-  background: none;
-  box-shadow: inset 0 -2px 0 transparent;
-  cursor: pointer;
-  scroll-snap-align: start;
-  -webkit-tap-highlight-color: transparent;
-  transition: box-shadow 0.2s ease, opacity 0.16s ease-out;
-}
-.appx-tab-name {
-  font: 600 22px/1 var(--font-display);
-  white-space: nowrap;
-  color: var(--ink-3);
-  transition: color 0.2s ease;
-}
-.appx-tab-sub {
-  font: 500 13px/1.2 var(--font-body);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: var(--ink-3);
-}
-.appx-tab--sale .appx-tab-sub {
-  color: var(--green);
-  font-variant-numeric: lining-nums;
-}
-.appx-tab.is-on {
-  box-shadow: inset 0 -2px 0 var(--brass-ink);
-}
-.appx-tab.is-on .appx-tab-name {
-  color: var(--heading);
-}
-.appx-tab:active {
-  opacity: 0.6;
-}
-.appx-tab:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .appx-tab:hover .appx-tab-name {
-    color: var(--heading);
+@media (max-width: 859px) {
+  .hero--fill .hero-fill {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: calc(50% + var(--hh, 200px) / 2 + 22px);
+    display: grid;
+    gap: 14px;
+    opacity: var(--p, 0);
+    transform: translateY(calc((1 - var(--p, 0)) * 18px));
   }
-}
-.appx-empty {
-  margin: 0;
-  padding: 16px 0;
-  color: var(--ink-3);
-}
-.appx-panel {
-  --rise: 6px;
-  animation: rise-in var(--dur-3, 0.26s) var(--ease-out) backwards;
-}
-.appx-top {
-  display: grid;
-  gap: 26px;
-}
-.appx-card {
-  max-width: 380px;
-}
-.appx-status {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 10px;
-  font: italic 600 19px/1.2 var(--font-display);
-  font-variant-numeric: lining-nums;
-  color: var(--brass-ink);
-}
-.appx-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.appx-status--sale {
-  color: var(--green);
-}
-.appx-status--plan {
-  color: var(--ink-3);
-}
-.appx-status--plan .appx-dot {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-.appx-tagline {
-  margin: 0 0 12px;
-  font: 600 clamp(1.65rem, 6.6vw, 2.15rem)/1.14 var(--font-display);
-  color: var(--heading);
-  text-wrap: balance;
-}
-.appx-lead {
-  max-width: 40em;
-  margin: 0 0 22px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-.appx-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-}
-.appx-actions .btn {
-  flex: 1 1 220px;
-}
-.appx-main {
-  margin-top: 38px;
-}
-.appx-h {
-  margin: 0 0 10px;
-  font: italic 600 19px/1.2 var(--font-display);
-  color: var(--brass-ink);
-}
-.appx-points {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--brass-line);
-}
-.appx-points li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--ink);
-}
-.appx-points svg {
-  flex: none;
-  margin-top: 3px;
-  color: var(--brass-ink);
-}
-.appx-compare {
-  margin-top: 42px;
-  scroll-margin-top: calc(var(--topbar-h) + 16px);
-}
-@media (min-width: 760px) {
-  .appx-points {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 40px;
+  .hero--fill .hero-fill .hero-lead {
+    margin: 0;
   }
-}
-@media (min-width: 900px) {
-  .appx-row {
-    margin: 0 0 34px;
-    padding: 0;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .appx-top {
-    grid-template-columns: minmax(300px, 380px) 1fr;
-    gap: 52px;
-    align-items: start;
-  }
-  .appx-actions .btn {
-    flex: 0 0 auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .appx-panel {
-    animation: fade-in 0.2s ease backwards;
-  }
-  .appx-tab,
-  .appx-tab-name {
-    transition: none;
+  .hero--fill .hero-after .hero-lead,
+  .hero--fill .hero-after .trust {
+    display: none;
   }
 }
 
