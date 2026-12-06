@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { Suspense, lazy, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowRight, Check, Clock, Plus, Search, X } from 'lucide-react';
 import type { SiteAppId } from '../types';
 import { demoHref, isListedDemo } from '../components/sandbox/demos';
@@ -299,7 +299,7 @@ function Install() {
   );
 }
 
-function Faq() {
+export function Faq() {
   const { t } = useSite();
   return (
     <section className="section section--paper" id="faq" aria-labelledby="faq-title">
@@ -321,7 +321,18 @@ function Faq() {
   );
 }
 
+/** Only on the draft address (VITE_DRAFT=1, 06.12): five looks of a shorter home page with a catalogue that holds dozens of
+ *  apps (owner: «что будет когда их станет больше 10? … на сайте слишком много текста, сделай 5 разных вариантов»). */
+const DraftHome = import.meta.env.VITE_DRAFT === '1' ? lazy(() => import('./variants/DraftHome')) : null;
+
 export function Home() {
+  if (DraftHome) {
+    return (
+      <Suspense fallback={null}>
+        <DraftHome />
+      </Suspense>
+    );
+  }
   return (
     <>
       <Hero />

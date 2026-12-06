@@ -147,7 +147,8 @@ function useCurtain(section: RefObject<HTMLElement | null>) {
   }, [section]);
 }
 
-export function Hero() {
+/** `lead={false}` — без абзаца и строки «Без Root · Android 8+…» под шторой (варианты «меньше текста» на черновике, 06.12). */
+export function Hero({ lead = true }: { lead?: boolean } = {}) {
   const { t, lang, openAccess } = useSite();
   const h = t.hero;
   const ref = useRef<HTMLElement>(null);
@@ -172,7 +173,7 @@ export function Hero() {
       </div>
       <div className="wrap hero-after">
         <div className="hero-rest">
-          <p className="hero-lead">{h.lead.split(BRANDS).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
+          {lead && <p className="hero-lead">{h.lead.split(BRANDS).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>}
           <div className="hero-actions">
             <button type="button" className="btn btn--primary btn--lg btn--leather" onClick={() => openAccess()}>
               {h.cta}
@@ -181,11 +182,13 @@ export function Hero() {
               {h.ctaDemo}
             </Link>
           </div>
-          <ul className="trust">
-            {h.trust.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
+          {lead && (
+            <ul className="trust">
+              {h.trust.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          )}
         </div>
         <HeroArt />
       </div>

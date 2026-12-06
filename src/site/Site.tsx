@@ -8,7 +8,6 @@ import { ChunkBoundary } from './ChunkBoundary';
 import { Footer, MenuSheet, StickyCta, TopBar } from './Chrome';
 import { Home } from './Home';
 import { AppPage } from './AppPage';
-import { DraftSwitch } from './DraftSwitch';
 import { pageKey, parseHash, type Route } from './router';
 
 /*
@@ -163,8 +162,6 @@ export function Site() {
         )}
       </main>
       <Footer />
-      {/* только черновик для владельца (VITE_DRAFT=1): «Сейчас | Дорого»; в обычную сборку не попадает */}
-      {import.meta.env.VITE_DRAFT === '1' && <DraftSwitch />}
       {/* not on a demo page, and not on the page of an app that isn't on sale (AndoLoad, AndoVizor, AndoNFC since 04.12) */}
       <StickyCta
         enabled={route.page !== 'demo' && !(route.page === 'app' && !isOnSale(route.app)) && !menuOpen && !access.open}
