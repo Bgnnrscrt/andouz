@@ -448,7 +448,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
     price: PRICE.andogram,
     tagline: 'Telegram, в котором всё под твоим контролем',
     lead: 'Клиент Telegram на основе AyuGram. Скрывает аккаунты под разными PIN-кодами, сохраняет то, что запрещено сохранять, хранит архив всех личных переписок и умеет многое, чего нет в официальном приложении.',
-    version: '10.9.2', size: '96,5 МБ', android: '8.0+', updated: '27.10.2026',
+    version: '13.2.2', size: '96,1 МБ', android: '8.0+', updated: '07.12.2026',
     points: ['Скрытые аккаунты по PIN-коду', 'Сохранение из закрытых каналов', 'Архив переписок и второй телефон', 'Без «прочитано» и «в сети»', 'AR-маски и смена голоса'],
     top: [
       { id: 'honeypot', icon: 'key', demo: 'honeypot', title: 'Скрытые аккаунты', text: 'Поставь разные PIN-коды на разные аккаунты. Под «безопасным» PIN остальные аккаунты исчезают из меню и уведомлений, будто их нет. Главный PIN открывает всё.' },
@@ -476,8 +476,8 @@ const ANDOGRAM: Record<Language, AppCopy> = {
       { topic: 'Заметки к контактам', official: 'Нет', ours: 'Видны только тебе' },
     ],
     changelog: {
-      version: '10.9.2', date: '27.10.2026',
-      items: ['Сортировка медиа по размеру в профилях и каналах', 'Скрытые аккаунты по PIN-коду (Honeypot)', 'Заметки к контактам', 'Быстрее работают AR-маски', 'Обновлён архив переписок'],
+      version: '13.2.2', date: '07.12.2026',
+      items: ['Новая основа — Telegram 13.2.2', '«@all» в группе: одно слово упоминает всех участников', 'Медиа: «Выбрать все» и «Сохранить на телефон», выбор до 10 000 файлов', 'Пересылка из закрытых каналов показывает ход и не зависает', 'Вход: код Telegram больше не сгорает из-за личного архива'],
     },
   },
   uz: {
@@ -486,7 +486,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
     price: PRICE.andogram,
     tagline: 'Hammasi sening nazoratingdagi Telegram',
     lead: 'AyuGram asosidagi Telegram mijozi. Akkauntlarni turli PIN-kodlar ortiga yashiradi, saqlash taqiqlangan narsalarni saqlaydi, barcha shaxsiy yozishmalar arxivini yuritadi va rasmiy ilovada yo‘q ko‘p narsani qila oladi.',
-    version: '10.9.2', size: '96,5 MB', android: '8.0+', updated: '27.10.2026',
+    version: '13.2.2', size: '96,1 MB', android: '8.0+', updated: '07.12.2026',
     points: ['PIN-kod bilan yashirin akkauntlar', 'Yopiq kanallardan saqlash', 'Yozishmalar arxivi va ikkinchi telefon', '«O‘qildi» va «onlayn»siz', 'AR-niqoblar va ovozni o‘zgartirish'],
     top: [
       { id: 'honeypot', icon: 'key', demo: 'honeypot', title: 'Yashirin akkauntlar', text: 'Turli akkauntlarga turli PIN-kod qo‘y. «Xavfsiz» PIN ostida qolgan akkauntlar menyu va bildirishnomalardan yo‘qoladi, go‘yo ular yo‘qdek. Asosiy PIN hammasini ochadi.' },
@@ -514,8 +514,8 @@ const ANDOGRAM: Record<Language, AppCopy> = {
       { topic: 'Kontaktlarga eslatmalar', official: 'Yo‘q', ours: 'Faqat senga ko‘rinadi' },
     ],
     changelog: {
-      version: '10.9.2', date: '27.10.2026',
-      items: ['Profil va kanallarda mediani hajm bo‘yicha saralash', 'PIN-kod bilan yashirin akkauntlar (Honeypot)', 'Kontaktlarga eslatmalar', 'AR-niqoblar tezroq ishlaydi', 'Yozishmalar arxivi yangilandi'],
+      version: '13.2.2', date: '07.12.2026',
+      items: ['Yangi asos — Telegram 13.2.2', 'Guruhda «@all»: bitta so‘z barcha ishtirokchilarni belgilaydi', 'Media: «Hammasini tanlash» va «Telefonga saqlash», 10 000 tagacha fayl tanlash', 'Yopiq kanallardan uzatish jarayonni ko‘rsatadi va qotib qolmaydi', 'Kirish: Telegram kodi shaxsiy arxiv sababli endi bekor bo‘lmaydi'],
     },
   },
   en: {
@@ -524,7 +524,7 @@ const ANDOGRAM: Record<Language, AppCopy> = {
     price: PRICE.andogram,
     tagline: 'Telegram where you are in control',
     lead: 'A Telegram client built on AyuGram. It hides accounts behind different PINs, saves what you’re not allowed to save, keeps an archive of all your private chats and does plenty the official app can’t.',
-    version: '10.9.2', size: '96.5 MB', android: '8.0+', updated: '27.10.2026',
+    version: '13.2.2', size: '96.1 MB', android: '8.0+', updated: '07.12.2026',
     points: ['Hidden accounts by PIN', 'Saving from closed channels', 'Chat archive and a second phone', 'No “read” and no “online”', 'AR masks and a voice changer'],
     top: [
       { id: 'honeypot', icon: 'key', demo: 'honeypot', title: 'Hidden accounts', text: 'Put different PINs on different accounts. Under the “safe” PIN the other accounts vanish from the menu and notifications as if they didn’t exist. Your main PIN opens everything.' },
@@ -552,8 +552,8 @@ const ANDOGRAM: Record<Language, AppCopy> = {
       { topic: 'Contact notes', official: 'No', ours: 'Only you see them' },
     ],
     changelog: {
-      version: '10.9.2', date: '27.10.2026',
-      items: ['Media sorting by size in profiles and channels', 'Hidden accounts by PIN (Honeypot)', 'Contact notes', 'Faster AR masks', 'Chat archive updated'],
+      version: '13.2.2', date: '07.12.2026',
+      items: ['New base — Telegram 13.2.2', '“@all” in a group: one word mentions every member', 'Media: “Select all” and “Save to phone”, up to 10,000 files at once', 'Forwarding from protected channels shows progress and no longer hangs', 'Login: Telegram codes no longer expire because of the personal archive'],
     },
   },
 };
