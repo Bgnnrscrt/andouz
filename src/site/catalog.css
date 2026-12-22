@@ -99,7 +99,7 @@
 .cat-all {
   margin-top: 16px;
 }
-.cat-swipe {
+.cat-pan {
   margin-top: 30px;
 }
 @media (min-width: 760px) {
@@ -241,6 +241,46 @@
   padding-top: 8px;
   font: 600 14px/1 var(--font-body);
   color: var(--a);
+}
+
+/* Scroll down → the cards go right (owner 22.12; Catalog.tsx usePan sets `is-pan`, the wrapper's height and --sh,
+   the row's transform). The stage sticks in the middle of the room between the top bar (and its 1px line) and, on a
+   phone, the bottom button; .cat-pan-room is that room, measured to decide whether the stage fits. */
+.cat-pan {
+  --bar: calc(var(--topbar-h) + 1px);
+  --low: calc(82px + env(safe-area-inset-bottom, 0px)); /* the bottom button on a phone (.sticky-cta) */
+  --vh: 100vh;
+  position: relative;
+}
+@supports (height: 1svh) {
+  .cat-pan {
+    --vh: 100svh; /* the height with the browser bars shown: steady while the address bar slides away */
+  }
+}
+@media (min-width: 900px) {
+  .cat-pan {
+    --low: 0px;
+  }
+}
+.cat-pan-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: calc(var(--vh) - var(--bar) - var(--low));
+  visibility: hidden;
+  pointer-events: none;
+}
+.cat-pan.is-pan .cat-pan-stage {
+  position: sticky;
+  top: calc(var(--bar) + max(0px, (var(--vh) - var(--bar) - var(--low) - var(--sh, 0px)) / 2));
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.cat-pan.is-pan .cat-row {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
 }
 
 /* the numbers */

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, Download, FlaskConical, KeyRound, Search, ShieldCheck, Star } from 'lucide-react';
 import type { SiteAppId } from '../types';
@@ -20,6 +20,8 @@ import './catalog.css';
  * apps to swipe; then numbers, «Почему ANDO» and three short steps. The icons are the apps' own launcher icons (AndoGram,
  * Andusta «Камера-призрак», Andeo, AndoLoad «Робот-загрузчик», AndoVizor, Andoloda, AnDub «R → Я»; the adaptive ones cropped
  * to the inner 66 of 108, as a launcher shows them); AndoNFC is not built yet — its icon is drawn in the same style.
+ * The big cards ride the page scroll (owner 22.12: «скролл вниз делал скролл вправо… когда список закончится, скролл
+ * продолжает идти вниз как раньше») — usePan below.
  */
 
 const ICON: Record<SiteAppId, string> = {
@@ -128,11 +130,187 @@ function AllApps({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+/**
+ * Scroll down → the cards go right (owner 22.12). In `is-pan` the stage with the cards sticks in the middle of the
+ * screen (between the top bar and, on a phone, the bottom button), the page scroll moves the row to the left 1:1, and
+ * the wrapper is as tall as the stage plus that way — so after the last card the page goes on down. A sideways swipe
+ * (it stops on a card) and a trackpad's sideways scroll move the page the same way; Tab to a card brings it in.
+ * With «меньше движения», with no room for the stage (a phone on its side, a low window) or when every card fits,
+ * the row stays the old one, swiped by hand (overflow-x + snap).
+ */
+function usePan(ref: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const wrap = ref.current;
+    const stage = wrap?.querySelector<HTMLElement>('.cat-pan-stage');
+    const row = wrap?.querySelector<HTMLElement>('.cat-row');
+    const room = wrap?.querySelector<HTMLElement>('.cat-pan-room');
+    if (!wrap || !stage || !row || !room) return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let on = false;
+    let D = 0; // how far the row travels, px
+    let stick = 0; // the stage's sticky top, px
+    let padL = 0;
+    let padR = 0;
+    let starts: number[] = []; // the row offset that brings each card to the left edge
+    let shown = -1;
+    let raf = 0;
+    const clamp = (T: number) => Math.min(D, Math.max(0, T));
+    /** where the row is now, 0…D */
+    const offset = () => clamp(stick - wrap.getBoundingClientRect().top);
+    /** the page scroll that puts the row at offset T */
+    const yFor = (T: number) => window.scrollY + wrap.getBoundingClientRect().top - stick + T;
+    const pinned = () => Math.abs(stage.getBoundingClientRect().top - stick) < 1;
+    const paint = () => {
+      raf = 0;
+      if (!on) return;
+      const r = window.devicePixelRatio || 1;
+      const T = Math.round(offset() * r) / r;
+      if (T === shown) return;
+      shown = T;
+      row.style.transform = `translate3d(${-T}px, 0, 0)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const measure = () => {
+      const cs = getComputedStyle(row);
+      padL = parseFloat(cs.paddingLeft) || 0;
+      padR = parseFloat(cs.paddingRight) || 0;
+      const items = Array.from(row.children) as HTMLElement[];
+      const last = items[items.length - 1];
+      D = last ? Math.max(0, Math.ceil(last.offsetLeft + last.offsetWidth + padR - row.clientWidth)) : 0;
+      starts = [...new Set(items.map((li) => clamp(li.offsetLeft - padL)))];
+      const sh = stage.offsetHeight;
+      const next = !reduce.matches && D > 1 && sh <= room.offsetHeight;
+      if (next !== on) {
+        on = next;
+        wrap.classList.toggle('is-pan', on);
+        if (!on) {
+          wrap.style.removeProperty('height');
+          row.style.removeProperty('transform');
+        }
+      }
+      if (on) {
+        wrap.style.setProperty('--sh', `${sh}px`);
+        wrap.style.height = `${sh + D}px`;
+        stick = parseFloat(getComputedStyle(stage).top) || 0;
+      }
+      shown = -1;
+      onScroll();
+    };
+
+    // a sideways swipe moves the page (the vertical one stays the browser's: touch-action pan-y); on release — to a card
+    let drag: { id: number; x0: number; x: number; t: number; v: number; moved: boolean } | null = null;
+    let swallow = 0; // a swipe that ended on a card must not open it
+    const onDown = (e: PointerEvent) => {
+      swallow = 0; // a new touch is a new tap
+      drag = on && e.pointerType !== 'mouse' && pinned() ? { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, moved: false } : null;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.x0) < 8) return;
+      drag.moved = true;
+      const dx = e.clientX - drag.x;
+      const dt = e.timeStamp - drag.t;
+      if (dt > 0) drag.v = 0.7 * (dx / dt) + 0.3 * drag.v;
+      drag.x = e.clientX;
+      drag.t = e.timeStamp;
+      const T = offset();
+      const by = clamp(T - dx) - T;
+      if (by) window.scrollBy(0, by);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.moved) return;
+      swallow = e.timeStamp;
+      if (e.type === 'pointercancel') return;
+      const T = offset();
+      const v = e.timeStamp - d.t < 120 ? d.v : 0; // px per ms; a finger that stopped before lifting does not throw
+      const target =
+        v < -0.2
+          ? (starts.find((s) => s > T + 1) ?? D)
+          : v > 0.2
+            ? ([...starts].reverse().find((s) => s < T - 1) ?? 0)
+            : starts.reduce((a, s) => (Math.abs(s - T) < Math.abs(a - T) ? s : a), 0);
+      window.scrollTo({ top: yFor(target), behavior: 'smooth' });
+    };
+    const onClick = (e: MouseEvent) => {
+      if (swallow && e.timeStamp - swallow < 600) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      swallow = 0;
+    };
+    // a trackpad's sideways scroll (and Shift + wheel) — the same as the page scroll, inside the list's way
+    const onWheel = (e: WheelEvent) => {
+      if (!on || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !pinned()) return;
+      const T = offset();
+      const by = clamp(T + e.deltaX * (e.deltaMode === 1 ? 16 : 1)) - T;
+      if (!by) return;
+      e.preventDefault();
+      window.scrollBy(0, by);
+    };
+    // Tab to a card off the screen: bring it in (after the browser's own focus scroll)
+    const onFocus = (e: FocusEvent) => {
+      const li = (e.target as Element | null)?.closest('li');
+      if (!on || !li || li.parentElement !== row) return;
+      requestAnimationFrame(() => {
+        if (!on) return;
+        const T = offset();
+        const left = li.offsetLeft - padL;
+        const right = li.offsetLeft + li.offsetWidth + padR - row.clientWidth;
+        const target = clamp(left < T ? left : right > T ? right : T);
+        if (target !== T || !pinned()) window.scrollTo({ top: yFor(target), behavior: 'smooth' });
+      });
+    };
+
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure);
+    reduce.addEventListener('change', measure);
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    ro.observe(row);
+    stage.addEventListener('pointerdown', onDown);
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerup', onUp);
+    stage.addEventListener('pointercancel', onUp);
+    stage.addEventListener('click', onClick, true);
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    row.addEventListener('focusin', onFocus);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && measure());
+    return () => {
+      alive = false;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
+      reduce.removeEventListener('change', measure);
+      ro.disconnect();
+      stage.removeEventListener('pointerdown', onDown);
+      stage.removeEventListener('pointermove', onMove);
+      stage.removeEventListener('pointerup', onUp);
+      stage.removeEventListener('pointercancel', onUp);
+      stage.removeEventListener('click', onClick, true);
+      stage.removeEventListener('wheel', onWheel);
+      row.removeEventListener('focusin', onFocus);
+      if (raf) cancelAnimationFrame(raf);
+      wrap.classList.remove('is-pan');
+      wrap.style.removeProperty('height');
+      wrap.style.removeProperty('--sh');
+      row.style.removeProperty('transform');
+    };
+  }, [ref]);
+}
+
 /** The catalogue section (#apps): the box of icons, «Все приложения», the cards to swipe. */
 export function Catalog() {
   const { t, lang } = useSite();
   const c = t.catalog;
   const [open, setOpen] = useState(false);
+  const pan = useRef<HTMLDivElement>(null);
+  usePan(pan);
   const shown = ITEMS.slice(0, DOCK);
   const rest = ITEMS.length - shown.length;
   return (
@@ -164,39 +342,46 @@ export function Catalog() {
         <button type="button" className="btn btn--primary btn--lg btn--block cat-all" onClick={() => setOpen(true)}>
           {c.all} · {ITEMS.length}
         </button>
-        <p className="cat-kicker cat-swipe">{c.swipe}</p>
       </div>
-      <ul className="cat-row" aria-label={c.title}>
-        {SITE_APP_IDS.map((id) => {
-          const a = APPS[id][lang];
-          const it = ITEMS.find((x) => x.app === id)!;
-          return (
-            <li key={id}>
-              <Link to={appHref(id)} className="cat-card" style={{ '--c': COLOR[id], '--a': ACCENT[id] } as CSSProperties}>
-                <span className="cat-card-top">
-                  <AppIcon it={it} size={54} />
-                  <span className="cat-card-price">
-                    <Sub it={it} />
-                  </span>
-                </span>
-                <span className="cat-card-name">{a.name}</span>
-                <span className="cat-card-tag">{a.tagline}</span>
-                <span className="cat-card-points">
-                  {a.top.slice(0, 3).map((f) => (
-                    <span key={f.id}>
-                      <Icon name={f.icon} size={15} />
-                      {f.title}
+      <div className="cat-pan" ref={pan}>
+        <span className="cat-pan-room" aria-hidden="true" />
+        <div className="cat-pan-stage">
+          <div className="wrap">
+            <p className="cat-kicker cat-swipe">{c.swipe}</p>
+          </div>
+          <ul className="cat-row" aria-label={c.title}>
+            {SITE_APP_IDS.map((id) => {
+              const a = APPS[id][lang];
+              const it = ITEMS.find((x) => x.app === id)!;
+              return (
+                <li key={id}>
+                  <Link to={appHref(id)} className="cat-card" style={{ '--c': COLOR[id], '--a': ACCENT[id] } as CSSProperties}>
+                    <span className="cat-card-top">
+                      <AppIcon it={it} size={54} />
+                      <span className="cat-card-price">
+                        <Sub it={it} />
+                      </span>
                     </span>
-                  ))}
-                </span>
-                <span className="cat-card-go">
-                  {t.apps.details} <ArrowRight size={15} aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                    <span className="cat-card-name">{a.name}</span>
+                    <span className="cat-card-tag">{a.tagline}</span>
+                    <span className="cat-card-points">
+                      {a.top.slice(0, 3).map((f) => (
+                        <span key={f.id}>
+                          <Icon name={f.icon} size={15} />
+                          {f.title}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="cat-card-go">
+                      {t.apps.details} <ArrowRight size={15} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
       <AllApps open={open} onClose={() => setOpen(false)} />
     </section>
   );
