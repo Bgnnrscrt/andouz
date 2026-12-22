@@ -11,7 +11,8 @@ export type IconName =
   | 'key' | 'download' | 'archive' | 'ghost' | 'eye' | 'sparkles' | 'mic' | 'pin' | 'note' | 'sort'
   | 'history' | 'music' | 'camera' | 'type' | 'image' | 'layout' | 'shield' | 'user-minus' | 'trash' | 'scan'
   | 'lock' | 'restore' | 'hand' | 'fast' | 'expand' | 'audio' | 'scissors' | 'playlist' | 'folder'
-  | 'globe' | 'sliders' | 'moon' | 'door' | 'monitor' | 'video' | 'activity' | 'nfc' | 'contact' | 'zap' | 'binary';
+  | 'globe' | 'sliders' | 'moon' | 'door' | 'monitor' | 'video' | 'activity' | 'nfc' | 'contact' | 'zap' | 'binary'
+  | 'cards' | 'bot' | 'coins' | 'offline' | 'translate' | 'captions';
 
 /** Where an app is: on sale (buy in the bot), in development (test builds), planned (not built yet). */
 /** sale — в продаже (цена, окно покупки); ready — готово, но продажа ещё не открыта (06.12: AndoLoad); dev — в разработке;
@@ -1082,8 +1083,136 @@ const ANDONFC: Record<Language, AppCopy> = {
   },
 };
 
+/* Andoloda — the owner's own offline card games against bots (/root/Apps/andoloda, read its CLAUDE.md). Facts from the code
+ * 0.2.1 (18.12.2026): five games — «108» by his rules, дурак, бура by his rules, 21 очко, poker (hold'em on 36 cards); 1–7 bots,
+ * five levels; play money only; the game is kept after every move. minSdk 26 → Android 8.0+. Not on sale → no price. */
+const ANDOLODA: Record<Language, AppCopy> = {
+  ru: {
+    name: 'Andoloda',
+    platform: 'карточные игры без интернета',
+    price: '',
+    tagline: 'Карты против ботов — без интернета и без доната',
+    lead: 'Пять карточных игр на одном столе: «108», дурак, бура, 21 очко и покер. Играешь против ботов — от новичка до очень сильного, интернет не нужен. Ставки — игровыми монетами, без настоящих денег и рекламы. Приложение в разработке: тестовые сборки уже играют на телефоне.',
+    version: '0.2 · тест', size: '1,5 МБ', android: '8.0+', updated: '18.12.2026',
+    points: ['Пять игр: «108», дурак, бура, 21 очко, покер', 'Играет без интернета', 'От 1 до 7 ботов за столом', 'Пять уровней ботов', 'Игровые монеты вместо денег'],
+    top: [
+      { id: 'games', icon: 'cards', title: 'Пять игр', text: '«108» и бура — по правилам, как играют у нас во дворе, а ещё дурак, 21 очко и покер. Свои карты и свой стол, ничего не скопировано из чужих игр.' },
+      { id: 'offline', icon: 'offline', title: 'Без интернета', text: 'Всё играется на самом телефоне: в дороге, в самолёте, где нет сети.' },
+      { id: 'bots', icon: 'bot', title: 'Боты на любой вкус', text: 'От 1 до 7 соперников и пять уровней — от Новичка, который нарочно ошибается, до очень сильного.' },
+      { id: 'coins', icon: 'coins', title: 'Игровые монеты', text: 'Ставь монеты, выигрывай монеты. Настоящих денег, доната и рекламы нет.' },
+      { id: 'resume', icon: 'restore', title: 'Партия не пропадёт', text: 'Игра сохраняется после каждого хода: закрыл приложение — потом продолжишь с того же места.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.2', date: '18.12.2026', items: ['Дурак, бура, 21 очко и покер рядом с «108»', 'Бура — по правилам владельца: четыре карты, пробить все или пас', 'Боты пяти уровней во всех играх'] },
+  },
+  uz: {
+    name: 'Andoloda',
+    platform: 'internetsiz karta o‘yinlari',
+    price: '',
+    tagline: 'Botlarga qarshi karta — internetsiz va donatsiz',
+    lead: 'Bitta stolda beshta karta o‘yini: «108», durak, bura, 21 ochko va poker. Botlarga qarshi o‘ynaysan — yangi boshlovchidan juda kuchligacha, internet kerak emas. Tikish — o‘yin tangalari bilan, haqiqiy pulsiz va reklamasiz. Ilova ishlab chiqilmoqda: sinov versiyalari telefonda o‘ynayapti.',
+    version: '0.2 · sinov', size: '1,5 MB', android: '8.0+', updated: '18.12.2026',
+    points: ['Beshta o‘yin: «108», durak, bura, 21 ochko, poker', 'Internetsiz o‘ynaydi', 'Stolda 1 dan 7 gacha bot', 'Botlarning beshta darajasi', 'Pul o‘rniga o‘yin tangalari'],
+    top: [
+      { id: 'games', icon: 'cards', title: 'Beshta o‘yin', text: '«108» va bura — mahallada qanday o‘ynalsa, shunday qoidalar bilan, yana durak, 21 ochko va poker. O‘z kartalarimiz va o‘z stolimiz, boshqa o‘yinlardan hech narsa ko‘chirilmagan.' },
+      { id: 'offline', icon: 'offline', title: 'Internetsiz', text: 'Hammasi telefonning o‘zida o‘ynaladi: yo‘lda, samolyotda, tarmoq yo‘q joyda.' },
+      { id: 'bots', icon: 'bot', title: 'Har xil botlar', text: '1 dan 7 gacha raqib va beshta daraja — ataylab xato qiladigan Yangi boshlovchidan juda kuchligacha.' },
+      { id: 'coins', icon: 'coins', title: 'O‘yin tangalari', text: 'Tanga tik, tanga yut. Haqiqiy pul, donat va reklama yo‘q.' },
+      { id: 'resume', icon: 'restore', title: 'O‘yin yo‘qolmaydi', text: 'O‘yin har bir yurishdan keyin saqlanadi: ilovani yopding — keyin o‘sha joydan davom etasan.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.2', date: '18.12.2026', items: ['«108» yonida durak, bura, 21 ochko va poker', 'Bura — egasining qoidalari bilan: to‘rt karta, hammasini ur yoki pas', 'Barcha o‘yinlarda besh darajali botlar'] },
+  },
+  en: {
+    name: 'Andoloda',
+    platform: 'offline card games',
+    price: '',
+    tagline: 'Cards against bots — no internet, no pay-to-win',
+    lead: 'Five card games at one table: “108”, durak, bura, twenty-one and poker. You play against bots — from a beginner to a very strong one, no internet needed. Stakes are play coins: no real money, no ads. The app is in development: test builds already play on a phone.',
+    version: '0.2 · test', size: '1.5 MB', android: '8.0+', updated: '18.12.2026',
+    points: ['Five games: “108”, durak, bura, twenty-one, poker', 'Plays offline', '1 to 7 bots at the table', 'Five bot levels', 'Play coins instead of money'],
+    top: [
+      { id: 'games', icon: 'cards', title: 'Five games', text: '“108” and bura by the rules people play in our yards, plus durak, twenty-one and poker. Our own cards and table, nothing copied from other games.' },
+      { id: 'offline', icon: 'offline', title: 'No internet', text: 'Everything plays on the phone itself: on the road, on a plane, where there is no signal.' },
+      { id: 'bots', icon: 'bot', title: 'Bots for every taste', text: '1 to 7 opponents and five levels — from a Beginner who makes mistakes on purpose to a very strong one.' },
+      { id: 'coins', icon: 'coins', title: 'Play coins', text: 'Bet coins, win coins. No real money, no in-app purchases, no ads.' },
+      { id: 'resume', icon: 'restore', title: 'A game is never lost', text: 'The game is saved after every move: close the app and carry on later from the same place.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.2', date: '18.12.2026', items: ['Durak, bura, twenty-one and poker next to “108”', 'Bura by the owner’s rules: four cards, beat them all or pass', 'Five bot levels in every game'] },
+  },
+};
+
+/* AnDub (was «Ando Перевод»; the owner's name and icon «R → Я», 18.12.2026) — English videos into Russian on the phone
+ * (/root/Apps/andoperevod, read its CLAUDE.md). Facts from 0.1 on his 14T Pro (15.12): modes «Речь» (Russian voice + subtitles),
+ * «Только текст» (the words in the frame replaced in place, in the same style), «Речь и текст»; the models (~6.3 GB) download
+ * once, then it works offline. 0.2 (Google translation + honest swearing) is being built. minSdk 28 → Android 9+. No price. */
+const ANDUB: Record<Language, AppCopy> = {
+  ru: {
+    name: 'AnDub',
+    platform: 'перевод видео на русский',
+    price: '',
+    tagline: 'Английские видео — на русском, прямо на телефоне',
+    lead: 'Выбираешь ролик на английском — AnDub переводит его на русский: озвучивает русским голосом с субтитрами или меняет надписи в кадре на русские. Всё считается на самом телефоне, бесплатно и без лимитов. Приложение в разработке: тестовые сборки уже переводят на телефоне.',
+    version: '0.1 · тест', size: '—', android: '9.0+', updated: '15.12.2026',
+    points: ['Русский голос и субтитры', 'Надписи в кадре — на русском', 'Работает на самом телефоне', 'Бесплатно и без лимитов', 'Готовое видео — в галерею'],
+    top: [
+      { id: 'voice', icon: 'mic', title: 'Русская озвучка', text: 'Режим «Речь»: английскую речь слышно по-русски, а внизу идут русские субтитры.' },
+      { id: 'text', icon: 'captions', title: 'Надписи в кадре', text: 'Режим «Только текст»: английские надписи на видео заменяются русскими — на том же месте и тем же стилем.' },
+      { id: 'both', icon: 'translate', title: 'Речь и текст сразу', text: 'Можно и то и другое в одном ролике: голос, субтитры и надписи на русском.' },
+      { id: 'offline', icon: 'offline', title: 'На самом телефоне', text: 'Модели скачиваются один раз (около 6 ГБ), дальше перевод идёт без интернета и без чужих серверов.' },
+      { id: 'free', icon: 'zap', title: 'Без лимитов', text: 'Ни подписок, ни минут на месяц: переводи столько видео, сколько нужно.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.1', date: '15.12.2026', items: ['Режимы «Речь», «Только текст» и «Речь и текст»', 'Перевод прямо на телефоне, без интернета', 'Готовое видео сохраняется в галерею'] },
+  },
+  uz: {
+    name: 'AnDub',
+    platform: 'videoni rus tiliga tarjima',
+    price: '',
+    tagline: 'Inglizcha videolar — rus tilida, to‘g‘ridan-to‘g‘ri telefonda',
+    lead: 'Inglizcha rolikni tanlaysan — AnDub uni rus tiliga tarjima qiladi: rus ovozida subtitrlar bilan ovozlashtiradi yoki kadrdagi yozuvlarni ruschaga almashtiradi. Hammasi telefonning o‘zida hisoblanadi, bepul va cheklovsiz. Ilova ishlab chiqilmoqda: sinov versiyalari telefonda tarjima qilyapti.',
+    version: '0.1 · sinov', size: '—', android: '9.0+', updated: '15.12.2026',
+    points: ['Rus ovozi va subtitrlar', 'Kadrdagi yozuvlar — rus tilida', 'Telefonning o‘zida ishlaydi', 'Bepul va cheklovsiz', 'Tayyor video — galereyaga'],
+    top: [
+      { id: 'voice', icon: 'mic', title: 'Ruscha ovozlashtirish', text: '«Nutq» rejimi: inglizcha nutq ruscha eshitiladi, pastda esa ruscha subtitrlar chiqadi.' },
+      { id: 'text', icon: 'captions', title: 'Kadrdagi yozuvlar', text: '«Faqat matn» rejimi: videodagi inglizcha yozuvlar ruschasiga almashadi — o‘sha joyda va o‘sha uslubda.' },
+      { id: 'both', icon: 'translate', title: 'Nutq va matn birga', text: 'Bitta rolikda ikkalasi ham bo‘lishi mumkin: ovoz, subtitrlar va yozuvlar rus tilida.' },
+      { id: 'offline', icon: 'offline', title: 'Telefonning o‘zida', text: 'Modellar bir marta yuklanadi (taxminan 6 GB), keyin tarjima internetsiz va begona serverlarsiz ishlaydi.' },
+      { id: 'free', icon: 'zap', title: 'Cheklovsiz', text: 'Obuna ham, oylik daqiqalar ham yo‘q: kerakli miqdorda video tarjima qil.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.1', date: '15.12.2026', items: ['«Nutq», «Faqat matn» va «Nutq va matn» rejimlari', 'Tarjima to‘g‘ridan-to‘g‘ri telefonda, internetsiz', 'Tayyor video galereyaga saqlanadi'] },
+  },
+  en: {
+    name: 'AnDub',
+    platform: 'video translation into Russian',
+    price: '',
+    tagline: 'English videos in Russian, right on your phone',
+    lead: 'Pick a video in English and AnDub turns it into Russian: a Russian voice-over with subtitles, or the words in the frame replaced with Russian ones. Everything runs on the phone itself, free and without limits. The app is in development: test builds already translate on a phone.',
+    version: '0.1 · test', size: '—', android: '9.0+', updated: '15.12.2026',
+    points: ['Russian voice and subtitles', 'Words in the frame in Russian', 'Runs on the phone itself', 'Free, no limits', 'The finished video goes to the gallery'],
+    top: [
+      { id: 'voice', icon: 'mic', title: 'Russian voice-over', text: '“Speech” mode: you hear the English speech in Russian, with Russian subtitles at the bottom.' },
+      { id: 'text', icon: 'captions', title: 'Words in the frame', text: '“Text only” mode: English captions on the video are replaced with Russian ones — in the same place and the same style.' },
+      { id: 'both', icon: 'translate', title: 'Speech and text together', text: 'You can have both in one video: voice, subtitles and captions in Russian.' },
+      { id: 'offline', icon: 'offline', title: 'On the phone itself', text: 'The models download once (about 6 GB); after that translation runs offline, without anyone else’s servers.' },
+      { id: 'free', icon: 'zap', title: 'No limits', text: 'No subscription, no monthly minutes: translate as many videos as you need.' },
+    ],
+    more: [],
+    compare: [],
+    changelog: { version: '0.1', date: '15.12.2026', items: ['“Speech”, “Text only” and “Speech and text” modes', 'Translation right on the phone, offline', 'The finished video is saved to the gallery'] },
+  },
+};
+
 export const APPS: Record<SiteAppId, Record<Language, AppCopy>> = {
   andogram: ANDOGRAM, andusta: ANDUSTA, andeo: ANDEO, andoload: ANDOLOAD, andovizor: ANDOVIZOR, andonfc: ANDONFC,
+  andoloda: ANDOLODA, andub: ANDUB,
 };
 
 /** Apps on sale (the access window → the bot: buy_<app>). */
@@ -1091,12 +1220,12 @@ export const APP_IDS: AppId[] = ['andogram', 'andusta', 'andeo'];
 
 /** Every app on the site, in display order (the apps list, «Проекты ▾», menu, footer): on sale first, then in development,
  *  then planned. A new app = its APPS entry + its id here + APP_STATUS + its look (APP_ICON, colours in site.css). */
-export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo', 'andoload', 'andovizor', 'andonfc'];
+export const SITE_APP_IDS: SiteAppId[] = ['andogram', 'andusta', 'andeo', 'andoload', 'andovizor', 'andoloda', 'andub', 'andonfc'];
 
 /** Where each app is (owner 04.12.2026: «у нас их сейчас 5… андовизор тоже готовится, андонфс в планах»). Only `sale` apps are
- *  in APP_IDS (the access window, buy buttons). */
+ *  in APP_IDS (the access window, buy buttons). 22.12.2026: + Andoloda and AnDub, in development. */
 export const APP_STATUS: Record<SiteAppId, AppStatus> = {
-  andogram: 'sale', andusta: 'sale', andeo: 'sale', andoload: 'ready', andovizor: 'dev', andonfc: 'plan',
+  andogram: 'sale', andusta: 'sale', andeo: 'sale', andoload: 'ready', andovizor: 'dev', andoloda: 'dev', andub: 'dev', andonfc: 'plan',
 };
 
 export const isOnSale = (id: SiteAppId): id is AppId => (APP_IDS as SiteAppId[]).includes(id);

@@ -39,7 +39,7 @@ export const parseHash = (hash: string = window.location.hash): Route => {
     return { page: 'app', app: second, features: isFeaturesHash(path) };
   }
   // apps without demos — only their page (+ /features): Andeo and the ones not on sale yet
-  if (first === 'projects' && (second === 'andeo' || second === 'andoload' || second === 'andovizor' || second === 'andonfc')) {
+  if (first === 'projects' && (second === 'andeo' || second === 'andoload' || second === 'andovizor' || second === 'andonfc' || second === 'andoloda' || second === 'andub')) {
     return { page: 'app', app: second, features: isFeaturesHash(path) };
   }
   if (first && SECTIONS[first]) return { page: 'home', section: SECTIONS[first] };

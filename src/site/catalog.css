@@ -391,3 +391,9 @@
     transition: none;
   }
 }
+
+/* a thin cream edge on every icon in the green box: the green-tiled icons (AndoLoad, Andoloda, AnDub) would melt into it */
+.cat-dock .cat-icon {
+  outline: 1px solid rgba(238, 230, 212, 0.22);
+  outline-offset: -1px;
+}

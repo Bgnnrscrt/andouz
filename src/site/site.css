@@ -44,6 +44,8 @@
   --teal: #0f4c4a;
   --charcoal: #2b2725;
   --indigo: #2b2760;
+  --felt: #1c4a35; /* Andoloda: the card table */
+  --forest: #163628; /* AnDub */
   --leather: #183a2c;
   --leather-ink: #eee6d4;
   --leather-ink-2: #c7bda5;
@@ -503,6 +505,14 @@ img.emoji {
 }
 .proj-list .emblem--andonfc {
   background: var(--indigo);
+}
+.proj-list .emblem--andoloda {
+  background: var(--felt);
+  color: #ffb4ac;
+}
+.proj-list .emblem--andub {
+  background: var(--forest);
+  color: #d8b878;
 }
 /* the last row of «Проекты ▾»: the link to the whole apps list (owner 04.12 — dozens of apps later) */
 .proj-all {
@@ -1149,6 +1159,20 @@ img.emoji {
 .mcard--andonfc {
   background: var(--indigo);
   box-shadow: 0 24px 40px -24px rgba(18, 15, 48, 0.7), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.mcard--andoloda {
+  background: var(--felt);
+  box-shadow: 0 24px 40px -24px rgba(8, 30, 20, 0.75), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.mcard--andoloda .emblem {
+  color: #ffb4ac; /* the heart of the card behind, as on its launcher icon */
+}
+.mcard--andub {
+  background: var(--forest);
+  box-shadow: 0 24px 40px -24px rgba(8, 26, 18, 0.75), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.mcard--andub .emblem {
+  color: #d8b878; /* the brass mirrored R of its launcher icon */
 }
 .mcard::before {
   content: '';
@@ -2476,6 +2500,66 @@ main[data-app='andonfc'] {
   --hero-line: rgba(214, 206, 255, 0.16);
   --hero-cell: rgba(255, 255, 255, 0.045);
 }
+main[data-app='andoloda'] {
+  --paper: #eff3ef;
+  --paper-2: #e2eae3;
+  --card: #f9fbf8;
+  --card-2: #eef3ee;
+  --line: #d3ddd4;
+  --line-soft: #e4ebe5;
+  --line-strong: #9fb5a4;
+  --ink: #17261d;
+  --ink-2: #3f5546;
+  --ink-3: #55695b;
+  --heading: #12211a;
+  --green: #a3302b;
+  --green-deep: #8a2723;
+  --green-soft: rgba(163, 48, 43, 0.08);
+  --green-line: rgba(163, 48, 43, 0.32);
+  --brass: #b08d57;
+  --brass-ink: #7d5f2f;
+  --brass-light: #ffb4ac;
+  --brass-line: rgba(176, 141, 87, 0.42);
+  --hero-bg: #0f281c;
+  --hero-bg-2: #1c4a35;
+  --hero-glow: rgba(255, 180, 172, 0.14);
+  --hero-ink: #f3f6f1;
+  --hero-ink-2: #c2d3c6;
+  --hero-accent: #ffb4ac;
+  --hero-accent-ink: #3a0b08;
+  --hero-line: rgba(214, 236, 220, 0.14);
+  --hero-cell: rgba(255, 255, 255, 0.04);
+}
+main[data-app='andub'] {
+  --paper: #f0f2ec;
+  --paper-2: #e4e8de;
+  --card: #fafbf7;
+  --card-2: #f0f2ea;
+  --line: #d6dccd;
+  --line-soft: #e6eadf;
+  --line-strong: #a6b398;
+  --ink: #1a241b;
+  --ink-2: #435243;
+  --ink-3: #596859;
+  --heading: #142016;
+  --green: #1e4a37;
+  --green-deep: #163a2b;
+  --green-soft: rgba(30, 74, 55, 0.08);
+  --green-line: rgba(30, 74, 55, 0.32);
+  --brass: #b08d57;
+  --brass-ink: #7d5f2f;
+  --brass-light: #d8b878;
+  --brass-line: rgba(176, 141, 87, 0.42);
+  --hero-bg: #0e2118;
+  --hero-bg-2: #163628;
+  --hero-glow: rgba(216, 184, 120, 0.16);
+  --hero-ink: #f1ede2;
+  --hero-ink-2: #c9c7b5;
+  --hero-accent: #d8b878;
+  --hero-accent-ink: #2a1e08;
+  --hero-line: rgba(238, 230, 212, 0.14);
+  --hero-cell: rgba(255, 255, 255, 0.04);
+}
 main[data-app] ::selection {
   background: var(--brass-line);
 }
@@ -2613,6 +2697,34 @@ main[data-app='andonfc'] .app-hero::before {
       rgba(196, 181, 253, 0.07) 211px 213px, transparent 214px);
 }
 
+/* Andoloda: the four suits scattered over the cloth, faint, like a pattern on a card back */
+main[data-app='andoloda'] .app-hero::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23f3f6f1' fill-opacity='0.07'%3E%3Cpath d='M24 34c-2-3-10-8-10-14 0-4 2-6 5-6 2.5 0 4 2 5 4 1-2 2.5-4 5-4 3 0 5 2 5 6 0 6-8 11-10 14z'/%3E%3Cpath d='M90 14l9 11-9 11-9-11z'/%3E%3Cpath d='M30 76c-1 6-12 11-12 18 0 4 3 6 6 6 2.5 0 4.5-1.5 5.5-3.5 0 4-1.5 6.5-4.5 7.5h10c-3-1-4.5-3.5-4.5-7.5 1 2 3 3.5 5.5 3.5 3 0 6-2 6-6 0-7-11-12-12-18z'/%3E%3Ccircle cx='90' cy='82' r='5'/%3E%3Ccircle cx='84' cy='92' r='5'/%3E%3Ccircle cx='96' cy='92' r='5'/%3E%3Cpath d='M88.5 90h3l1.5 12h-6z'/%3E%3C/svg%3E")
+    0 0 / 120px 120px,
+    radial-gradient(90% 70% at 100% 0%, rgba(255, 180, 172, 0.08), transparent 60%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+}
+
+/* AnDub: a dashed seam down the middle — the line between the two R's of its icon — and subtitle bars below */
+main[data-app='andub'] .app-hero::before {
+  background:
+    linear-gradient(rgba(216, 184, 120, 0.2), rgba(216, 184, 120, 0.2)) calc(100% - 140px) calc(100% - 34px) / 152px 6px no-repeat,
+    linear-gradient(rgba(238, 230, 212, 0.14), rgba(238, 230, 212, 0.14)) calc(100% - 156px) calc(100% - 20px) / 120px 6px no-repeat,
+    radial-gradient(90% 70% at 100% 0%, rgba(216, 184, 120, 0.08), transparent 60%);
+}
+@media (min-width: 900px) {
+  /* the seam only where the text column stays clear of it */
+  main[data-app='andub'] .app-hero::before {
+    background:
+      repeating-linear-gradient(180deg, rgba(238, 230, 212, 0.16) 0 14px, transparent 14px 26px) calc(100% - 64px) 0 / 2px 100% no-repeat,
+      linear-gradient(rgba(216, 184, 120, 0.2), rgba(216, 184, 120, 0.2)) calc(100% - 140px) calc(100% - 34px) / 152px 6px no-repeat,
+      linear-gradient(rgba(238, 230, 212, 0.14), rgba(238, 230, 212, 0.14)) calc(100% - 156px) calc(100% - 20px) / 120px 6px no-repeat,
+      radial-gradient(90% 70% at 100% 0%, rgba(216, 184, 120, 0.08), transparent 60%);
+  }
+}
+
 /* the closing band and the footer follow the room */
 main[data-app] .cta-band {
   background:
@@ -2662,6 +2774,18 @@ html[data-app='andonfc'] .footer {
   --leather-ink: #ece9fb;
   --leather-ink-2: #bab4de;
   --brass-light: #c4b5fd;
+}
+html[data-app='andoloda'] .footer {
+  --leather: #0a1d14;
+  --leather-ink: #edf3ee;
+  --leather-ink-2: #b3c7b8;
+  --brass-light: #ffb4ac;
+}
+html[data-app='andub'] .footer {
+  --leather: #0a1810;
+  --leather-ink: #efebdf;
+  --leather-ink-2: #bdbca9;
+  --brass-light: #d8b878;
 }
 
 /* the phone buy bar on an app page: the room's dark colour, the price in its accent */

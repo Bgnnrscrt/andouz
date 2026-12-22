@@ -3,7 +3,7 @@ import {
   MapPin, Mic, Music, Camera, ScanFace, ShieldCheck, Sparkles, StickyNote, Trash2, Type, UserMinus, Send,
   LockKeyhole, RotateCcw, Hand, FastForward, Maximize2, FileAudio, Scissors, ListMusic, FolderInput, Play,
   Globe, SlidersHorizontal, Moon, DoorOpen, MonitorSmartphone, Video, Activity, Nfc, Contact, Zap, Binary,
-  ArrowDownToLine, CircleDot, SmartphoneNfc,
+  ArrowDownToLine, CircleDot, SmartphoneNfc, Spade, Languages, Captions, Bot, Coins, WifiOff,
   type LucideIcon,
 } from 'lucide-react';
 import type { SiteAppId } from '../types';
@@ -50,6 +50,12 @@ export const ICONS: Record<IconName, LucideIcon> = {
   contact: Contact,
   zap: Zap,
   binary: Binary,
+  cards: Spade,
+  bot: Bot,
+  coins: Coins,
+  offline: WifiOff,
+  translate: Languages,
+  captions: Captions,
 };
 
 /** The app's emblem icon (paper plane / camera / play — the triangle of Andeo's launcher icon). */
@@ -58,6 +64,8 @@ export const APP_ICON: Record<SiteAppId, LucideIcon> = {
   andoload: ArrowDownToLine, // a download arrow into a tray
   andovizor: CircleDot, // the recording dot (its launcher icon: a red dot in a viewfinder)
   andonfc: SmartphoneNfc, // a phone over a tag
+  andoloda: Spade, // the spade on the front card of its launcher icon
+  andub: Languages, // a translation (its launcher icon: R → Я)
 };
 
 export const Icon: React.FC<{ name: IconName; size?: number }> = ({ name, size = 20 }) => {

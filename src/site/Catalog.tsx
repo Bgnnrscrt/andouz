@@ -17,23 +17,26 @@ import './catalog.css';
  *   „в будущем“; в списке, где откроется все приложения, убери алфавит… пускай откроется как на первом варианте, по 4,
  *   андограм на первом месте, и иконки пускай все будут реальными».
  * A box of icons (the first seven places + «+N ещё»), «Все приложения» opens the whole list 4 in a row, big cards of the
- * six apps to swipe; then numbers, «Почему ANDO» and three short steps. The icons are the apps' own (AndoGram, Andeo,
- * AndoVizor; AndoLoad — its system download glyph); Andusta has no own icon (its APK keeps Instagram's, which the site must
- * not show) and AndoNFC is not built yet — both have an icon drawn in the same style.
+ * apps to swipe; then numbers, «Почему ANDO» and three short steps. The icons are the apps' own launcher icons (AndoGram,
+ * Andusta «Камера-призрак», Andeo, AndoLoad «Робот-загрузчик», AndoVizor, Andoloda, AnDub «R → Я»; the adaptive ones cropped
+ * to the inner 66 of 108, as a launcher shows them); AndoNFC is not built yet — its icon is drawn in the same style.
  */
 
 const ICON: Record<SiteAppId, string> = {
   andogram: '/icons/andogram.svg', andusta: '/icons/andusta.svg', andeo: '/icons/andeo.png',
   andoload: '/icons/andoload.svg', andovizor: '/icons/andovizor.svg', andonfc: '/icons/andonfc.svg',
+  andoloda: '/icons/andoloda.svg', andub: '/icons/andub.svg',
 };
 /** The card colours of the carousel: the app's own room colour and its accent (as on its page). */
 const COLOR: Record<SiteAppId, string> = {
   andogram: '#23395d', andusta: '#7a2c3a', andeo: '#7a4a1f', andoload: '#0f4c4a', andovizor: '#2b2725', andonfc: '#2b2760',
+  andoloda: '#1c4a35', andub: '#163628',
 };
 const ACCENT: Record<SiteAppId, string> = {
   andogram: '#8fd0ff', andusta: '#c6f25a', andeo: '#f4b04a', andoload: '#6ee0c8', andovizor: '#ff7a70', andonfc: '#c4b5fd',
+  andoloda: '#ffb4ac', andub: '#d8b878',
 };
-/** 16 places: the six apps and ten «?» «В будущем». */
+/** 16 places: the eight apps and eight «?» «В будущем». */
 export const CATALOG_SIZE = 16;
 const DOCK = 7;
 
