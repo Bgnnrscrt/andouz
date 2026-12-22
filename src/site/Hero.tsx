@@ -67,7 +67,6 @@ function HeroHead({ copy }: { copy?: boolean }) {
   );
   return (
     <div className="wrap hero-head" aria-hidden={copy ? true : undefined}>
-      <p className="kicker hero-kicker">{h.kicker}</p>
       <div className="hero-title-box">
         {copy ? (
           <div className="hero-title">{title}</div>

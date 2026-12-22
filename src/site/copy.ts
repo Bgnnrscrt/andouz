@@ -71,7 +71,7 @@ export interface SiteCopy {
   /** The curtain hero (Hero.tsx): `title` is drawn in 4 lines, the last one in italics; in `lead` the words
    *  Google / Meta / Telegram are set in bold. */
   hero: {
-    kicker: string; title: [string, string, string, string]; lead: string; cta: string; ctaDemo: string; trust: string[];
+    title: [string, string, string, string]; lead: string; cta: string; ctaDemo: string; trust: string[];
   };
   highlights: { kicker: string; title: string; items: { icon: IconName; title: string; text: string; app: AppId; demo?: DemoId }[]; open: string; try: string };
   demos: { kicker: string; title: string; lead: string; start: string; items: { id: DemoId; title: string; text: string; time: string }[] };
@@ -128,7 +128,6 @@ const RU: SiteCopy = {
     support: 'Поддержка', menu: 'Меню', close: 'Закрыть', language: 'Язык', getAccess: 'Получить доступ', buyShort: 'Купить',
   },
   hero: {
-    kicker: 'AndoGram · Andusta · Andeo',
     title: ['Тебе сказали,', 'что так нельзя,', 'мы покажем,', 'что можно'],
     lead: 'Тебе всё ещё кажется, что ты управляешь своим телефоном? Google решает, что ты увидишь. Meta решает, что ты купишь. Telegram решает, что ты читаешь. С нами возьми свою жизнь в свои руки.',
     cta: 'Получить доступ',
@@ -262,7 +261,6 @@ const UZ: SiteCopy = {
     support: 'Yordam', menu: 'Menyu', close: 'Yopish', language: 'Til', getAccess: 'Kirish huquqini olish', buyShort: 'Sotib olish',
   },
   hero: {
-    kicker: 'AndoGram · Andusta · Andeo',
     title: ['«Buning iloji yo‘q»', 'deyishdi,', 'biz iloji borligini', 'isbotlaymiz'],
     lead: 'Hali ham telefoningni o‘zing boshqaryapsan deb o‘ylaysanmi? Google nimani ko‘rishingni hal qiladi. Meta nima sotib olishingni hal qiladi. Telegram nimani o‘qishingni hal qiladi. Biz bilan hayotingni o‘z qo‘lingga ol.',
     cta: 'Kirish huquqini olish',
@@ -396,7 +394,6 @@ const EN: SiteCopy = {
     support: 'Support', menu: 'Menu', close: 'Close', language: 'Language', getAccess: 'Get access', buyShort: 'Buy',
   },
   hero: {
-    kicker: 'AndoGram · Andusta · Andeo',
     title: ['They told you', 'it can’t be done,', 'we’ll show you', 'it can'],
     lead: 'Still think you’re the one in control of your phone? Google decides what you see. Meta decides what you buy. Telegram decides what you read. With us, take your life back into your own hands.',
     cta: 'Get access',
